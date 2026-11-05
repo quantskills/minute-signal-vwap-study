@@ -1,0 +1,450 @@
+{
+ "audit_meta": {
+  "round": "复审（第二轮）",
+  "target": "LSY04-Q3 分钟级日内信号延迟成本",
+  "role": "independent reviewer（只读；产物仅写入 review/）",
+  "originals_unchanged_this_round": true,
+  "files_now": 119,
+  "files_before_round1": 115,
+  "sandbox": "review/_sandbox_v2（step3/step6 重跑，未触碰原件）",
+  "not_run": [
+   "scripts/step4_is.py",
+   "scripts/step5_oos.py"
+  ]
+ },
+ "change_scope": {
+  "before": 115,
+  "now": 119,
+  "unchanged": 100,
+  "changed": 15,
+  "added": 4,
+  "removed": 0,
+  "changed_files": [
+   "README.md",
+   "ag_robustness.json",
+   "key_numbers.json",
+   "latency_curve_ag.csv",
+   "latency_curve_im.csv",
+   "latency_curve_im.png",
+   "latency_decay_im_vs_ag.png",
+   "scripts/__pycache__/step6_sensitivity.cpython-312.pyc",
+   "scripts/step3_tests.py",
+   "scripts/step6_sensitivity.py",
+   "scripts/step7_ag.py",
+   "scripts/step9_key_numbers.py",
+   "sensitivity_im.json",
+   "unit_test_results.json",
+   "报告.md"
+  ],
+  "added_files": [
+   "scripts/step10_uncertainty.py",
+   "uncertainty_im.json",
+   "修订_peer_review_prompt.txt",
+   "复审_prompt.txt"
+  ],
+  "frozen_evidence_untouched": {
+   "run_manifest.json": true,
+   "frozen_bars_im.parquet": true,
+   "frozen_bars_ag.parquet": true,
+   "oos_summary.json": true,
+   "oos_trades.csv": true
+  }
+ },
+ "verdict": {
+  "overall": "通过",
+  "upgrade_from_conditional": true,
+  "five_conditions_met": true,
+  "met_detail": {
+   "①延迟曲线补全+删除半衰期": "R1a–R1e 全通过（k 网格 10 点；k=0..5 差 6.9e-17；half_life=null+note）",
+   "②不确定性量化": "R2a–R2c 全通过（net t=−0.2807、gross t=0.5728；3 个独立种子 CI 均跨 0）",
+   "③JSON 严格合法": "R3 通过（顶层 13/13，子目录 3/3）",
+   "④B1 计算值": "R4 通过（step6:69-70 现算；四数与上轮独立复算一致；沙箱重跑 b1 逐位相同）",
+   "⑤下午腿前瞻声明": "R5 通过（§11.1:387；两半段数字独立复算差≤1e-15）"
+  },
+  "findings_closed": "F-01…F-12 全部闭环",
+  "new_findings": {
+   "S2": 1,
+   "S3": 4
+  },
+  "value_V": 1.0,
+  "blocking_items": []
+ },
+ "checks": [
+  {
+   "check_id": "R1a",
+   "item": "延迟曲线 k 网格",
+   "expected": "[0,1,2,3,4,5,6,8,10,12]",
+   "observed": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    10,
+    12
+   ],
+   "match": true,
+   "evidence": "latency_curve_im.csv",
+   "severity_if_fail": "high"
+  },
+  {
+   "check_id": "R1b",
+   "item": "k=4/6/8 零成本毛夏普",
+   "expected": "0.3457/0.3112/0.5383",
+   "observed": {
+    "4": 0.345717,
+    "6": 0.311208,
+    "8": 0.538345
+   },
+   "match": true,
+   "evidence": "latency_curve_im.csv",
+   "severity_if_fail": "high"
+  },
+  {
+   "check_id": "R1c",
+   "item": "k=0..5 与上轮核验值的一致性",
+   "expected": "≤1e-12",
+   "observed": 0.0,
+   "match": true,
+   "evidence": "review/_raw_g.json F4b.table vs 本轮 CSV",
+   "severity_if_fail": "critical"
+  },
+  {
+   "check_id": "R1d",
+   "item": "half_life 置空 + shape note",
+   "expected": "null + note",
+   "observed": {
+    "half_life": null,
+    "has_note": true
+   },
+   "match": true,
+   "evidence": "key_numbers.json headline",
+   "severity_if_fail": "high"
+  },
+  {
+   "check_id": "R1e",
+   "item": "“半衰期”仅存在于已删除/不适用语境",
+   "expected": "3 处，均为否定或修订记录",
+   "observed": [
+    [
+     258,
+     "**延迟-价值关系：非单调** —— 毛夏普 0.705（k=0）→ 0.598（k=1）→ 0.118（k=2）→ −0.090（k=3）→ 0.346（k=4）→ 0.187（k=5）→ 0.311（k=6）→ 0.538（k=8）→ 0.745（k=10）→ 1.207（k=12），方向反转多次；k=8 仍保留 B0 的约 76%，k=12 点估计甚至超过 B0（n=125 笔，纯属小样本噪声，CI 跨 0）。**\"半衰期 1.51 根\"作为单一摘要不成立，已删除**；k=1 的 84.8% 保留率不可外推到其他 k；净夏普在 k≤10 全程为负（k=12 的 +0.41 为噪声），\"不部署\"结论不变。k=0 的「不可实现上界」标注保留。净值曲线自 k=0 起就已经是负的——**即使零延迟执行也补不上成本**，这与 §7 的分解一致。"
+    ],
+    [
+     319,
+     "- **与 IM 的差异**：(1) 边际来源不同——IM 的 30 bar 均值回归在 OOS 上毛夏普点估计为正（0.598，t=0.57、95%CI 跨 0，与 0 不可区分），AG 连点估计都为负（B0 = −1.818）；(2) 衰减形态不可比——IM 的零成本毛夏普随 k 非单调（k=8 仍保留 B0 约 76%），不适用单一\"半衰期\"摘要；AG 因 B0 为负不存在\"保留\"概念；(3) 成本量级不同——AG 单笔往返成本仅 55.9 元（2 tick=30 元 + 万0.5≈25.9 元），比 IM 的 473 元低一个数量级，但仍拦不住\"毛为负\"的信号：**成本不是 AG 的问题，信号不是 AG 的信号**。"
+    ],
+    [
+     467,
+     "| ① 延迟曲线补全、删除「半衰期」单一摘要 | §8.1、§9、附录 B | `latency_curve_im.csv`（k=0..12）、`ag_robustness.json` 的 `latency_shape_note` |"
+    ]
+   ],
+   "match": true,
+   "evidence": "报告.md:258/319/467",
+   "severity_if_fail": "medium"
+  },
+  {
+   "check_id": "R2a",
+   "item": "净/毛夏普 t 统计",
+   "expected": "−0.2807 / +0.5728",
+   "observed": {
+    "net": -0.280731,
+    "gross": 0.572756
+   },
+   "match": true,
+   "evidence": "uncertainty_im.json sharpe_ci",
+   "severity_if_fail": "high"
+  },
+  {
+   "check_id": "R2b",
+   "item": "CI 跨 0 且不依赖种子",
+   "expected": "净/毛 CI 在 3 个独立种子下均跨 0",
+   "observed": {
+    "seeds": [
+     7,
+     2026,
+     99991
+    ],
+    "net_lo_hi": [
+     -2.337,
+     1.803
+    ],
+    "gross_lo_hi": [
+     -1.489,
+     2.724
+    ]
+   },
+   "match": true,
+   "evidence": "复审独立 bootstrap 10,000×3（见 70_ 脚本与前序代理记录）",
+   "severity_if_fail": "high"
+  },
+  {
+   "check_id": "R2c",
+   "item": "§11.4 不再正面声称“有方向性价值”",
+   "expected": "否定语境",
+   "observed": true,
+   "match": true,
+   "evidence": "报告.md:408",
+   "severity_if_fail": "high"
+  },
+  {
+   "check_id": "R3",
+   "item": "JSON 严格合法",
+   "expected": "13/13 + 子目录 3/3",
+   "observed": {
+    "top14": 13,
+    "subdir": {
+     "data/audit_report.json": true,
+     "_work/contract_detail_pandadata.json": true,
+     "_work/pandadata_pull_raw.json": true
+    }
+   },
+   "match": true,
+   "evidence": "parse_constant=raise",
+   "severity_if_fail": "high"
+  },
+  {
+   "check_id": "R4",
+   "item": "B1 四数为计算值",
+   "expected": "0.156634/11124.782/0.222048/235.487",
+   "observed": {
+    "sharpe": 0.15663437520362508,
+    "net": 11124.782000001182,
+    "ret": 0.22204785056734075,
+    "cost": 235.48670149253732
+   },
+   "match": true,
+   "evidence": "key_numbers.json + sensitivity_im.json + step6:69-70",
+   "severity_if_fail": "high"
+  },
+  {
+   "check_id": "R5",
+   "item": "下午/上午腿两半段",
+   "expected": "下午 −3.156/−0.231；上午 +3.416/−0.730",
+   "observed": {
+    "oos_half_1_afternoon": -3.15602,
+    "oos_half_1_morning": 3.416113,
+    "oos_half_2_afternoon": -0.231259,
+    "oos_half_2_morning": -0.73024
+   },
+   "match": true,
+   "evidence": "uncertainty_im.json morning_afternoon_half_stability；独立复算差≤1e-15",
+   "severity_if_fail": "high"
+  },
+  {
+   "check_id": "X1",
+   "item": "k=10/12 的 CI 是否落盘",
+   "expected": "应存在于 uncertainty_im.json",
+   "observed": {
+    "uncertainty_keys": [
+     "net_published_cost_k1",
+     "gross_k1_zerocost",
+     "B0_k0_zerocost",
+     "B1_1tick_0.5bp_both_legs",
+     "slip_only_zerofee"
+    ],
+    "k10": [
+     -2.135172920441755,
+     1.9591335476362581
+    ],
+    "k12": [
+     -1.6365296786340742,
+     2.457776789443939
+    ],
+    "t_net_k10": -0.0843,
+    "t_net_k12": 0.3931
+   },
+   "match": false,
+   "evidence": "uncertainty_im.json（无 k 键）；报告.md:258 断言“CI 跨 0”",
+   "severity_if_fail": "medium"
+  },
+  {
+   "check_id": "X2",
+   "item": "k=12 的 retention 是否越过 B0 上界",
+   "expected": "171.2% > 100%",
+   "observed": 1.7116,
+   "match": true,
+   "evidence": "latency_curve_im.csv",
+   "severity_if_fail": "medium"
+  },
+  {
+   "check_id": "X3",
+   "item": "附录 C 是否披露 AG 曲线被重跑",
+   "expected": "应列出 latency_curve_ag.csv",
+   "observed": false,
+   "match": false,
+   "evidence": "报告.md 附录 C",
+   "severity_if_fail": "low"
+  },
+  {
+   "check_id": "X4",
+   "item": "step9 单元测试计数是否仍为字面量",
+   "expected": "应引用 unit_test_results.json",
+   "observed": {
+    "lines": [
+     [
+      99,
+      "\"unit_tests\": {\"n_tests\": 10, \"n_pass\": 10, \"file\": \"unit_test_results.json\","
+     ]
+    ],
+    "is_literal": true
+   },
+   "match": false,
+   "evidence": "scripts/step9_key_numbers.py:99",
+   "severity_if_fail": "low"
+  },
+  {
+   "check_id": "X5",
+   "item": "README 门槛说明为事后补写",
+   "expected": "宜标注“manifest 先于 OOS，契约文本本轮补记”",
+   "observed": "README.md:61 新增；run_manifest mtime 13:49:05 < oos_trades 13:49:49",
+   "match": true,
+   "evidence": "README.md:61 + review/_snapshot_before.json mtime",
+   "severity_if_fail": "low"
+  },
+  {
+   "check_id": "R7",
+   "item": "冻结证据 SHA-256 与前轮一致",
+   "expected": "5/5",
+   "observed": {
+    "run_manifest.json": true,
+    "frozen_bars_im.parquet": true,
+    "frozen_bars_ag.parquet": true,
+    "oos_summary.json": true,
+    "oos_trades.csv": true
+   },
+   "match": true,
+   "evidence": "review/_snapshot_before.json",
+   "severity_if_fail": "critical"
+  },
+  {
+   "check_id": "Z1",
+   "item": "复审过程未改动原件",
+   "expected": "0 改动",
+   "observed": {
+    "n": 0,
+    "files": []
+   },
+   "match": true,
+   "evidence": "_snapshot_v2.json vs _snapshot_v2_final.json",
+   "severity_if_fail": "critical"
+  }
+ ],
+ "new_findings": [
+  {
+   "id": "S2-1",
+   "severity": "medium",
+   "title": "k=10/12 的“CI 跨 0”是断言，未计算/未落盘；且 k=12 的 retention 171% 已越过“B0 上界”",
+   "evidence": "uncertainty_im.json 的 sharpe_ci 仅含 net_k1/gross_k1/B0/B1/slip 五项，无 k 键；报告.md:258 称“n=125 笔，纯属小样本噪声，CI 跨 0”；我用同一 t 口径算得 k=12 净夏普 t=+0.3931、正态近似 95%CI [−1.637, +2.458]（跨 0）；k=10 t=−0.0843、CI [−2.135, +1.959]（跨 0） ⇒ 断言为真，但缺少落盘证据；latency_curve_im.csv:12 的 retention_zerocost=1.7116>1，说明 B0 在 k>8 已不是上界，报告未点明 retention 指标在该区间失效",
+   "impact": "不影响任何数字与“不部署”结论（成本算术未变），但同一份报告刚把“无不确定性量化”列为上轮缺陷，却对新增的最反直觉数字只给断言，属标准不一致",
+   "fix": "把 k=10/12（或全部 10 个 k）的 t 与 bootstrap CI 写入 uncertainty_im.json，并在 §8.1 加一句“B0 仅在 k≤8 可视为上界；k>8 的 retention 无解释意义”"
+  },
+  {
+   "id": "S3-1",
+   "severity": "low",
+   "title": "附录 C 未披露 latency_curve_ag.csv 被重跑覆盖（5 行 → 10 行）",
+   "evidence": "本轮修改清单含 latency_curve_ag.csv（2220 B，k=0..12），附录 C 只列 latency_curve_im.csv 与 ag_robustness.json",
+   "impact": "旧 5 行数值逐格无差异，仅网格扩展；不影响结论，但“修订范围”自述不完整",
+   "fix": "附录 C 第①行补上 latency_curve_ag.csv 与两张 png"
+  },
+  {
+   "id": "S3-2",
+   "severity": "low",
+   "title": "§6.1 的“不存在需要保护的正结果”措辞需限定到 IS 网格",
+   "evidence": "报告.md:189 的句子以“IS 24 组网格的净夏普全部为负”为前提；本轮新增的延迟网格已出现 k=12 正点估计（+0.411）",
+   "impact": "该句对 IS 选参仍成立；但读者可能外推到整个报告，误以为“全篇没有正结果”",
+   "fix": "句首加“就 IS 24 组参数网格而言”"
+  },
+  {
+   "id": "S3-3",
+   "severity": "low",
+   "title": "step9 的单元测试计数仍为字面量",
+   "evidence": "scripts/step9_key_numbers.py:99 `\"unit_tests\": {\"n_tests\": 10, \"n_pass\": 10, ...}`",
+   "impact": "与我上轮 F-05 同类（硬编码），但只影响元数据展示；沙箱重跑证明实际为 10/10",
+   "fix": "改为读取 unit_test_results.json 的 n_tests/n_pass"
+  },
+  {
+   "id": "S3-4",
+   "severity": "low",
+   "title": "README:61 的 200 笔门槛说明为事后补写的契约文本",
+   "evidence": "README.md 本轮修改（dcc6253c→b96a8c27）；run_manifest mtime 13:49:05 早于 oos_trades 13:49:49，可证门槛在 OOS 前写入，但无法证其在 IS 网格前预注册",
+   "impact": "报告 §6.1 已披露“唯一起作用的额外约束”，方向保守；风险仅在“契约是否原本就有”这一层",
+   "fix": "README 该行标注“本轮补记；门槛以 run_manifest.is_selection_rule 为准”"
+  }
+ ],
+ "findings_closure": [
+  {
+   "id": "F-01",
+   "status": "已闭环",
+   "basis": "k 扩至 12、半衰期置空、§8.1/§9/附录 B 均改为非单调"
+  },
+  {
+   "id": "F-02",
+   "status": "已闭环",
+   "basis": "uncertainty_im.json 提供 5 组夏普 + 4 个保留率 CI；§8.3/§11.2/§11.4 标注点估计"
+  },
+  {
+   "id": "F-03",
+   "status": "已闭环（措辞待收紧）",
+   "basis": "§6.1 新增多重比较段；见 S3-2"
+  },
+  {
+   "id": "F-04",
+   "status": "已闭环",
+   "basis": "13 个顶层 JSON 严格通过；AG retention 全 null"
+  },
+  {
+   "id": "F-05",
+   "status": "已闭环",
+   "basis": "step6 b1_scenario + step9 引用；四数满精度"
+  },
+  {
+   "id": "F-06",
+   "status": "已闭环",
+   "basis": "§11.1 加“事后子集、需前瞻验证”+ 两半段数字"
+  },
+  {
+   "id": "F-07",
+   "status": "已闭环（附注）",
+   "basis": "README:61 + §6.1:190 均说明门槛；见 S3-4"
+  },
+  {
+   "id": "F-08",
+   "status": "已闭环",
+   "basis": "§11.1:386 改为“在本网格覆盖的 24 组参数内”"
+  },
+  {
+   "id": "F-09",
+   "status": "已闭环",
+   "basis": "§8.2:274 新增名义额口径注"
+  },
+  {
+   "id": "F-10",
+   "status": "已闭环",
+   "basis": "§0:20 收录 uncertainty_im.json"
+  },
+  {
+   "id": "F-11",
+   "status": "已闭环",
+   "basis": "附录 A:439 新增缓存可重建说明"
+  },
+  {
+   "id": "F-12",
+   "status": "已闭环",
+   "basis": "step3_tests.py:93-97 标签消歧；沙箱重跑 10/10 且结果逐字节一致"
+  }
+ ],
+ "sandbox_rerun": {
+  "step3": "10/10 PASS；unit_test_results.json 与原件逐字节一致",
+  "step6": "latency_curve_im.csv 逐字节一致；sensitivity_im.json 的 b1_scenario / breakeven / value_retention 全等",
+  "step4_step5": "按纪律未运行"
+ },
+ "value": {
+  "recommendation": 1.0,
+  "reasoning": "负结论三支柱（成本/毛收益 1.49、盈亏平衡 平今≤万1.30、IS 24 组全负）均为算术或穷举；不确定性已量化并如实报告“全部跨 0”；边界（IM 单品种、1 手、公示费率、模拟柜台）明确；相对冻结基线改变了 4 项决策且有量级",
+  "gap_if_080": "若验收方坚持“k=10/12 的 CI 必须落盘”，差距仅 S2-1 一项；该断言我已独立验证为真（t=0.39，CI 跨 0），故不阻塞 1.00"
+ }
+}

@@ -1,0 +1,53 @@
+{
+ "checked_at": "2026-11-05T15:44:29.320490+00:00",
+ "checked_categories": [
+  "local username",
+  "platform home directory",
+  "Windows user-profile path",
+  "external IM raw-data root",
+  "scratch workspace root",
+  "original research session id",
+  "revision session id",
+  "v4 verification session id"
+ ],
+ "text_scan": {
+  "extensions": [
+   ".csv",
+   ".json",
+   ".md",
+   ".py",
+   ".txt"
+  ],
+  "patterns": [
+   "weeka",
+   ".dsh-quantstudio",
+   "C:\\Users",
+   "E:\\",
+   "session-ae4bb426",
+   "session-c198d1a8",
+   "session-89c785f5"
+  ],
+  "exempt": [
+   "平台留痕.json (session UUIDs intentionally kept, paths placeholdered)",
+   "00_交付说明_脱敏.md (documents the placeholder scheme)"
+  ],
+  "hits": []
+ },
+ "binary_scan": {
+  "extensions": [
+   ".parquet",
+   ".png",
+   ".zip"
+  ],
+  "patterns": [
+   "weeka",
+   "C:\\Users",
+   "C:/Users",
+   "AppData"
+  ],
+  "files_scanned": 5,
+  "hits": []
+ },
+ "result": "PASS",
+ "note": "文本文件按占位符表逐项搜；二进制文件按原始字节搜路径与用户名片段。v4 的证书声称做过二进制全字节扫描，但其代码中并不存在；v5 补上并记录扫描文件数。内部研究项目名 AG 成本校准研究保留为来源引用，不在此检查范围。"
+}

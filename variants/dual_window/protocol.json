@@ -1,0 +1,37 @@
+{
+ "variant": "dual_window_60_30",
+ "contract_reference": "skill-microstructure-vwap-deviation / references/strategy_contract.md (optimized profile: 60-minute core + 30-minute local confirmation)",
+ "frozen_params": {
+  "theta_in": 2.5,
+  "theta_out": 0.25,
+  "trend_tstat_thr": 3.0,
+  "trend_window": 30,
+  "core_window": 60,
+  "local_window": 30,
+  "entry_cutoff": "14:30:00",
+  "execution": "signal at bar t fills at open(t+1); k shifts both legs"
+ },
+ "rule_text": [
+  "vwap_core = sum(amount, 60) / sum(volume, 60) / 200, per trading_date",
+  "vwap_local = sum(amount, 30) / sum(volume, 30) / 200, per trading_date",
+  "z_core = (close - vwap_core) / std(close - vwap_core, 60, ddof=0)",
+  "z_local = (close - vwap_local) / std(close - vwap_local, 30, ddof=0)",
+  "long  if z_core < -2.5 AND z_local < 0",
+  "short if z_core > +2.5 AND z_local > 0",
+  "exit  if |z_core| <= 0.25",
+  "trend guard: |OLS t| of close over 30 bars > 3 blocks new entries",
+  "no new entry when signal or fill clock > 14:30",
+  "forced flat at the last bar close of each trading_date"
+ ],
+ "no_tuning": true,
+ "parameters_source": "theta_in/theta_out copied from run_manifest.json frozen_params; windows from the referenced skill contract; no IS selection performed",
+ "scope_warning": "Contract-fidelity probe only. NOT a candidate deployment configuration: it reuses the OOS window already consumed by the primary signal. Any positive result requires a fresh out-of-sample period before it can mean anything.",
+ "is_grid_purpose": "reported for context only; never used to pick parameters",
+ "frozen_at": "2026-11-04T14:53:04+00:00",
+ "frozen_oos_window": [
+  "20251023",
+  "20260930"
+ ],
+ "frozen_oos_trades_reference": "oos_trades.csv (134 trades, single-window contract)",
+ "frozen_evidence_sha256_not_modified": true
+}

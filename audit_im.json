@@ -1,0 +1,101 @@
+{
+ "instrument": "IM",
+ "status": "pass",
+ "metrics": {
+  "n_rows": 244320,
+  "date_range": [
+   "20220722",
+   "20260930"
+  ],
+  "n_trading_dates": 1018,
+  "n_symbols": 23,
+  "n_groups_symbol_trading_date": 1018,
+  "dup_timestamp_rows": 0,
+  "out_of_order_rows": 0,
+  "groups_with_gaps": 0,
+  "bars_missing_day_total": 0,
+  "bars_missing_night_total": 0,
+  "ohlcv": {
+   "high_lt_max_oc": 0,
+   "low_gt_min_oc": 0,
+   "high_lt_low": 0,
+   "negative_volume": 0,
+   "nonpositive_price": 0,
+   "nan_price_or_volume": 0,
+   "nan_amount": 0,
+   "zero_volume_bars": 7
+  },
+  "bars_per_day": {
+   "expect_full_session": 240,
+   "min": 240,
+   "max": 240,
+   "mean": 240.0,
+   "n_days": 1018,
+   "n_short_days": 0,
+   "short_day_sample": []
+  },
+  "night_session_bars": 0,
+  "day_session_date_mismatch": 0,
+  "tick_grid": {
+   "tick": 0.2,
+   "max_residual": 7.275957614183426e-12,
+   "bars_off_grid": 0
+  },
+  "amount_volume_avgpx_vs_typical": {
+   "multiplier": 200.0,
+   "n_bars": 244313,
+   "median_rel_err": 7.247729324738596e-05,
+   "p90_rel_err": 0.00024481839787191597,
+   "share_within_1pct": 0.9999959068899322
+  },
+  "input": {
+   "raw_rows": 325440,
+   "cross_file_dup_rows": 0,
+   "dominant_mapping_days": 1018,
+   "dates_without_dominant_mapping": 0,
+   "rows_after_dominant_filter": 244320,
+   "rows_dropped_by_filter": 81120
+  }
+ },
+ "findings": [
+  {
+   "id": "IM-zero-volume",
+   "severity": "info",
+   "detail": "bars with zero volume (kept as delivered, no NaN produced)",
+   "evidence": [
+    {
+     "symbol": "IM2212.CFE",
+     "datetime": "2022-12-06 10:01:00",
+     "close": 6662.8,
+     "volume": 0.0
+    },
+    {
+     "symbol": "IM2212.CFE",
+     "datetime": "2022-12-06 10:02:00",
+     "close": 6662.8,
+     "volume": 0.0
+    },
+    {
+     "symbol": "IM2412.CFE",
+     "datetime": "2024-09-30 14:10:00",
+     "close": 5769.6,
+     "volume": 0.0
+    },
+    {
+     "symbol": "IM2412.CFE",
+     "datetime": "2024-09-30 14:19:00",
+     "close": 5769.6,
+     "volume": 0.0
+    },
+    {
+     "symbol": "IM2412.CFE",
+     "datetime": "2024-09-30 14:49:00",
+     "close": 5769.6,
+     "volume": 0.0
+    }
+   ]
+  }
+ ],
+ "universe": "IM 1-minute bars, dominant contract only: data/dominant.parquet date->symbol mapping, keep symbol == mapped value (dominant_id is the root code, not a marker)",
+ "prior_evidence": "data/audit_report.json (0 missing days, 33 roll-overs, OHLC ok) re-verified here"
+}

@@ -1,0 +1,5 @@
+﻿sample,signal,n_trades,sharpe_net,net_pnl,sharpe_gross,gross_pnl,label_note
+IS,VWAP deviation (main),512,-1.114828166735147,-183073.74583999958,0.08104375553344532,13360.0000000004,primary signal
+IS,minute-volume proxy (flow_imbalance),960,-1.3671694664143434,-292775.81475999655,0.359775338864963,76760.00000000349,分钟成交量代理，非订单流失衡 (NOT order-flow imbalance / OFI)
+OOS,VWAP deviation (main),134,-0.2932135170977776,-20757.643119998793,0.5982242860505654,42680.0000000012,primary signal
+OOS,minute-volume proxy (flow_imbalance),0,,,,,SKIPPED: proxy signal was already invalid in IS (sharpe<=0 or trades<200); no OOS pass was run

@@ -1,0 +1,35 @@
+{
+ "version": 1,
+ "items": [
+  {
+   "path": "output/LSY04-Q3-交付包_脱敏_20261104_v6/报告.md",
+   "title": "主报告（v5，738 行）",
+   "presentation": "card"
+  },
+  {
+   "path": "output/LSY04-Q3-交付包_脱敏_20261104_v6/recast/README.md",
+   "title": "平今费率双档复算",
+   "presentation": "card"
+  },
+  {
+   "path": "output/LSY04-Q3-交付包_脱敏_20261104_v6/平台留痕.json",
+   "title": "平台会话留痕",
+   "presentation": "card"
+  },
+  {
+   "path": "output/LSY04-Q3-交付包_脱敏_20261104_v6/DELIVERY_RECEIPT.md",
+   "title": "交付回执",
+   "presentation": "card"
+  },
+  {
+   "path": "output/LSY04-Q3-交付包_脱敏_20261104_v6/cost_heatmap_im.png",
+   "title": "成本曲面热力图",
+   "presentation": "card"
+  },
+  {
+   "path": "output/LSY04-Q3-交付包_脱敏_20261104_v6/latency_curve_im.png",
+   "title": "延迟曲线（含 95% CI）",
+   "presentation": "card"
+  }
+ ]
+}

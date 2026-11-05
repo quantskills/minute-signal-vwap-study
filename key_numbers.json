@@ -1,0 +1,1513 @@
+{
+ "study": "LSY04-Q3 分钟级日内信号（VWAP 偏离均值回归）在延迟与成本后的价值保留",
+ "generated_at": "2026-10-25T17:45:00.365142+00:00",
+ "headline": {
+  "is_net_sharpe": -1.1148281667,
+  "oos_net_sharpe": -0.2932135170977776,
+  "oos_net_pnl_cny_per_lot": -20757.643119998793,
+  "B0_sharpe_k0_zerocost": 0.7054082027969119,
+  "value_retention_vs_B0": -0.4156650233654771,
+  "value_retention_clipped": 0.0,
+  "latency_only_retention": 0.848054053920316,
+  "slippage_only_retention": 0.6360778998008505,
+  "cost_to_edge_ratio": 1.4863552746016453,
+  "breakeven_slip_ticks_at_published_fee": null,
+  "breakeven_fee_rate_at_1tick_slip": 0.00013038273329447404,
+  "latency_half_life_bars_zerocost": null,
+  "latency_shape_note": "zero-cost gross Sharpe vs k is NON-monotonic (recovers at k>=4, e.g. k=8 retains ~76% of B0), so a single half-life is not a valid summary; see latency_curve_im.csv",
+  "ag_transfer_verdict": "fails: AG B0 (k=0, zero cost) Sharpe < 0 -> no value to retain"
+ },
+ "data_authenticity_check": {
+  "status": "pass",
+  "method": "panda_data get_future_min re-pull vs data/IM_1m_202509.parquet (dominant filtered)",
+  "n_bars_compared": 800,
+  "share_of_month_dominant_bars_checked": 0.1515,
+  "exact_match_rate_per_field": {
+   "open": 1.0,
+   "high": 1.0,
+   "low": 1.0,
+   "close": 1.0,
+   "volume": 1.0
+  },
+  "all_ohclv_equal_rate": 1.0,
+  "gateway_row_cap_note": 1000
+ },
+ "audit": {
+  "IM": {
+   "status": "pass",
+   "bars": 244320,
+   "trading_dates": 1018,
+   "bars_per_day": 240,
+   "dup": 0,
+   "gaps": 0,
+   "ohlcv_violations": {
+    "high_lt_max_oc": 0,
+    "low_gt_min_oc": 0,
+    "high_lt_low": 0,
+    "negative_volume": 0,
+    "nonpositive_price": 0,
+    "nan_price_or_volume": 0,
+    "nan_amount": 0,
+    "zero_volume_bars": 7
+   },
+   "findings": [
+    "IM-zero-volume"
+   ]
+  },
+  "AG": {
+   "status": "warning",
+   "bars": 671147,
+   "trading_dates": 1231,
+   "full_session_bars": 555,
+   "short_days": 37,
+   "missing_night_bars": 179,
+   "findings": [
+    "AG-session-gaps",
+    "AG-nan-amount",
+    "AG-zero-volume",
+    "AG-short-days",
+    "AG-multi-symbol-days"
+   ]
+  }
+ },
+ "frozen_datasets": {
+  "frozen_bars_im": {
+   "sha256": "79f6f91251d90afa198f5ae46a94980a6a5d31d07dbf740591106f4c716b797f",
+   "rows": 244320,
+   "date_range": [
+    "20220722",
+    "20260930"
+   ]
+  },
+  "frozen_bars_ag": {
+   "sha256": "fdb465ab1f49bbcb116aa750267039db671c9713ebc4d2a2898f5032d7f346ef",
+   "rows": 671147,
+   "date_range": [
+    "20210901",
+    "20260930"
+   ]
+  }
+ },
+ "vwap_dimension": {
+  "IM": {
+   "decision": "amount-based VWAP accepted: sum(amount)/sum(volume)/multiplier",
+   "median_rel_err_vs_close": 0.0002144957296591388
+  },
+  "AG": {
+   "decision": "amount-based VWAP accepted: sum(amount)/sum(volume)/multiplier",
+   "median_rel_err_vs_close": 0.00014036897742212943
+  }
+ },
+ "unit_tests": {
+  "n_tests": 10,
+  "n_pass": 10,
+  "file": "unit_test_results.json",
+  "coverage": [
+   "no look-ahead (perturb future bars)",
+   "per-day VWAP/sigma reset",
+   "no entry after 14:30",
+   "last-bar signal never fills",
+   "k-latency fill = open of bar t+k",
+   "adverse cost direction",
+   "forced intraday flat",
+   "real-data smoke test"
+  ]
+ },
+ "contract_and_cost": {
+  "contract_detail_source": "PandaData get_future_detail (4a)",
+  "IM": {
+   "multiplier": 200.0,
+   "tick": 0.2,
+   "margin_rate": 0.12,
+   "fee_open": 2.3e-05,
+   "fee_close": 0.00023,
+   "slip_ticks_per_side": 1.0,
+   "source_fee": "README §4 initial values - get_future_detail exposes no commission field"
+  },
+  "AG": {
+   "multiplier": 15.0,
+   "tick": 1.0,
+   "margin_rate": 0.2,
+   "slip_ticks_per_side": 1.0,
+   "fee_rate_per_side": 5e-05,
+   "source": "AG成本校准研究 README §4-5 (2 tick round trip baseline + 万0.5 scenario)"
+  }
+ },
+ "sample_split": {
+  "IS": [
+   "20220801",
+   "20250930"
+  ],
+  "embargo_trading_days": 10,
+  "embargo_window": [
+   "20251009",
+   "20251022"
+  ],
+  "OOS": [
+   "20251023",
+   "20260930"
+  ],
+  "trading_calendar": "union of trading dates in frozen_bars_im.parquet",
+  "n_is_days": 771,
+  "n_embargo_days": 10,
+  "n_oos_days": 231,
+  "is_end_last_day": "20250930",
+  "oos_first_day": "20251023"
+ },
+ "frozen_params": {
+  "theta_in": 2.5,
+  "theta_out": 0.25,
+  "trend_guard": true,
+  "trend_tstat_thr": 3.0,
+  "vwap_window": 30,
+  "sigma_window": 30,
+  "trend_window": 30,
+  "entry_cutoff": "14:30:00",
+  "mode": "vwap"
+ },
+ "is": {
+  "window": [
+   "20220801",
+   "20250930"
+  ],
+  "selection_rule": "max IS net Sharpe subject to n_trades >= 200 (no other filters, no OOS peeking)",
+  "n_configs": 24,
+  "selected": {
+   "theta_in": 2.5,
+   "theta_out": 0.25,
+   "trend_guard": true,
+   "sharpe": -1.1148281667,
+   "net_pnl": -183073.7458399996,
+   "n_trades": 512
+  },
+  "best_unconstrained": {
+   "theta_in": 3.0,
+   "theta_out": 0.5,
+   "trend_guard": true,
+   "sharpe": -0.4733887998,
+   "n_trades": 158,
+   "note": "highest IS Sharpe but below the 200-trade floor -> not eligible"
+  },
+  "n_configs_with_positive_net_sharpe": 0,
+  "gross_sharpe_range": [
+   -1.0126930672,
+   0.5719747384
+  ]
+ },
+ "oos": {
+  "window": [
+   "20251023",
+   "20260930"
+  ],
+  "embargo_window": [
+   "20251009",
+   "20251022"
+  ],
+  "n_days": 231,
+  "n_trades": 134,
+  "net_pnl": -20757.643119998793,
+  "gross_pnl": 42680.0000000012,
+  "slip_cost": 10720.0,
+  "fee_cost": 52717.64312,
+  "net_sharpe": -0.2932135170977776,
+  "sharpe_definition": "mean/std of daily net PnL x sqrt(252), zero-PnL days included",
+  "max_drawdown": -53290.16487999953,
+  "win_rate": 0.5597014925373134,
+  "avg_hold_bars": 22.23134328358209,
+  "B0_k0_zerocost": {
+   "sharpe": 0.7054082027969119,
+   "net_pnl": 50080.0000000012
+  },
+  "k1_zerocost": {
+   "sharpe": 0.5982242860505654,
+   "net_pnl": 42680.0000000012
+  },
+  "monthly": [
+   {
+    "month": "202510",
+    "net_pnl": -4527.3293599999,
+    "n_trades": 8,
+    "sharpe": -2.9243222621,
+    "win_rate": 0.5
+   },
+   {
+    "month": "202511",
+    "net_pnl": 11216.5528400001,
+    "n_trades": 17,
+    "sharpe": 1.4478219282,
+    "win_rate": 0.5882352941
+   },
+   {
+    "month": "202512",
+    "net_pnl": -20751.2293999996,
+    "n_trades": 15,
+    "sharpe": -2.8980034508,
+    "win_rate": 0.6
+   },
+   {
+    "month": "202601",
+    "net_pnl": 15676.4047600002,
+    "n_trades": 8,
+    "sharpe": 8.7557581053,
+    "win_rate": 0.875
+   },
+   {
+    "month": "202602",
+    "net_pnl": -16325.94656,
+    "n_trades": 12,
+    "sharpe": -2.7014820981,
+    "win_rate": 0.5
+   },
+   {
+    "month": "202603",
+    "net_pnl": 9894.5971600002,
+    "n_trades": 9,
+    "sharpe": 1.1861585689,
+    "win_rate": 0.4444444444
+   },
+   {
+    "month": "202604",
+    "net_pnl": 2854.53976,
+    "n_trades": 10,
+    "sharpe": 0.9756229271,
+    "win_rate": 0.6
+   },
+   {
+    "month": "202605",
+    "net_pnl": -23815.1529200001,
+    "n_trades": 10,
+    "sharpe": -5.1883678781,
+    "win_rate": 0.4
+   },
+   {
+    "month": "202606",
+    "net_pnl": 18180.0590799999,
+    "n_trades": 14,
+    "sharpe": 3.6375146391,
+    "win_rate": 0.6428571429
+   },
+   {
+    "month": "202607",
+    "net_pnl": 11557.42128,
+    "n_trades": 10,
+    "sharpe": 1.0570751434,
+    "win_rate": 0.6
+   },
+   {
+    "month": "202608",
+    "net_pnl": -16040.60124,
+    "n_trades": 7,
+    "sharpe": -2.4751097212,
+    "win_rate": 0.2857142857
+   },
+   {
+    "month": "202609",
+    "net_pnl": -8676.9585199995,
+    "n_trades": 14,
+    "sharpe": -2.195606792,
+    "win_rate": 0.5714285714
+   }
+  ],
+  "n_negative_months": 6,
+  "n_months": 12
+ },
+ "latency_curve_im": [
+  {
+   "k": 0,
+   "sharpe_net": -0.1896784221,
+   "net_pnl": -13357.1177999988,
+   "gross_pnl": 50080.0000000012,
+   "slip_cost": 10720.0,
+   "fee_cost": 52717.1178,
+   "n_trades": 134,
+   "win_rate": 0.5746268657,
+   "max_drawdown": -52048.6206400003,
+   "sharpe_zerocost_k": 0.7054082028,
+   "net_pnl_zerocost_k": 50080.0000000012,
+   "net_ci_lo": -2.2271082714,
+   "net_ci_hi": 1.9138201119,
+   "net_ci_crosses_zero": true,
+   "gross_ci_lo": -1.3281651035,
+   "gross_ci_hi": 2.8122422847,
+   "gross_ci_crosses_zero": true,
+   "forced_close_share": 0.0223880597,
+   "avg_hold_bars": 22.2537313433,
+   "gross_per_trade": 373.7313432836,
+   "retention_vs_B0": -0.268891716,
+   "retention_zerocost_vs_B0": 1.0,
+   "note": "k=0 is the idealized upper bound (same-bar close fill); NOT achievable"
+  },
+  {
+   "k": 1,
+   "sharpe_net": -0.2932135171,
+   "net_pnl": -20757.6431199988,
+   "gross_pnl": 42680.0000000012,
+   "slip_cost": 10720.0,
+   "fee_cost": 52717.64312,
+   "n_trades": 134,
+   "win_rate": 0.5597014925,
+   "max_drawdown": -53290.1648799995,
+   "sharpe_zerocost_k": 0.5982242861,
+   "net_pnl_zerocost_k": 42680.0000000012,
+   "net_ci_lo": -2.3221758885,
+   "net_ci_hi": 1.7935467594,
+   "net_ci_crosses_zero": true,
+   "gross_ci_lo": -1.463156188,
+   "gross_ci_hi": 2.6700660595,
+   "gross_ci_crosses_zero": true,
+   "forced_close_share": 0.0223880597,
+   "avg_hold_bars": 22.2313432836,
+   "gross_per_trade": 318.5074626866,
+   "retention_vs_B0": -0.4156650234,
+   "retention_zerocost_vs_B0": 0.8480540539,
+   "note": "achievable (open of bar t+k); k shifts BOTH entry and exit by k bars"
+  },
+  {
+   "k": 2,
+   "sharpe_net": -0.759180254,
+   "net_pnl": -54880.050759999,
+   "gross_pnl": 8560.0000000009,
+   "slip_cost": 10720.0,
+   "fee_cost": 52720.05076,
+   "n_trades": 134,
+   "win_rate": 0.5597014925,
+   "max_drawdown": -93690.1091999999,
+   "sharpe_zerocost_k": 0.11770491,
+   "net_pnl_zerocost_k": 8560.0000000009,
+   "net_ci_lo": -2.805317874,
+   "net_ci_hi": 1.293241986,
+   "net_ci_crosses_zero": true,
+   "gross_ci_lo": -1.9144466314,
+   "gross_ci_hi": 2.1891304327,
+   "gross_ci_crosses_zero": true,
+   "forced_close_share": 0.0223880597,
+   "avg_hold_bars": 22.2089552239,
+   "gross_per_trade": 63.8805970149,
+   "retention_vs_B0": -1.076228276,
+   "retention_zerocost_vs_B0": 0.1668607049,
+   "note": "achievable (open of bar t+k); k shifts BOTH entry and exit by k bars"
+  },
+  {
+   "k": 3,
+   "sharpe_net": -0.9785980179,
+   "net_pnl": -69424.3319599994,
+   "gross_pnl": -6439.9999999994,
+   "slip_cost": 10640.0,
+   "fee_cost": 52344.33196,
+   "n_trades": 133,
+   "win_rate": 0.5714285714,
+   "max_drawdown": -91743.3574799998,
+   "sharpe_zerocost_k": -0.0902749661,
+   "net_pnl_zerocost_k": -6439.9999999994,
+   "net_ci_lo": -3.0188454985,
+   "net_ci_hi": 1.0578877245,
+   "net_ci_crosses_zero": true,
+   "gross_ci_lo": -2.1107122051,
+   "gross_ci_hi": 1.959445645,
+   "gross_ci_crosses_zero": true,
+   "forced_close_share": 0.030075188,
+   "avg_hold_bars": 22.5939849624,
+   "gross_per_trade": -48.4210526316,
+   "retention_vs_B0": -1.387279045,
+   "retention_zerocost_vs_B0": -0.127975498,
+   "note": "achievable (open of bar t+k); k shifts BOTH entry and exit by k bars"
+  },
+  {
+   "k": 4,
+   "sharpe_net": -0.5217190434,
+   "net_pnl": -37788.4471200005,
+   "gross_pnl": 25199.9999999995,
+   "slip_cost": 10640.0,
+   "fee_cost": 52348.44712,
+   "n_trades": 133,
+   "win_rate": 0.5639097744,
+   "max_drawdown": -71984.2924400003,
+   "sharpe_zerocost_k": 0.3457174197,
+   "net_pnl_zerocost_k": 25199.9999999995,
+   "net_ci_lo": -2.5607222047,
+   "net_ci_hi": 1.5903218992,
+   "net_ci_crosses_zero": true,
+   "gross_ci_lo": -1.6822029642,
+   "gross_ci_hi": 2.4715051467,
+   "gross_ci_crosses_zero": true,
+   "forced_close_share": 0.030075188,
+   "avg_hold_bars": 22.8646616541,
+   "gross_per_trade": 189.4736842105,
+   "retention_vs_B0": -0.7395987761,
+   "retention_zerocost_vs_B0": 0.490095548,
+   "note": "achievable (open of bar t+k); k shifts BOTH entry and exit by k bars"
+  },
+  {
+   "k": 5,
+   "sharpe_net": -0.7104600766,
+   "net_pnl": -49825.3531599982,
+   "gross_pnl": 13160.0000000019,
+   "slip_cost": 10640.0,
+   "fee_cost": 52345.35316,
+   "n_trades": 133,
+   "win_rate": 0.5864661654,
+   "max_drawdown": -91182.4015999981,
+   "sharpe_zerocost_k": 0.1866765214,
+   "net_pnl_zerocost_k": 13160.0000000019,
+   "net_ci_lo": -2.6595201029,
+   "net_ci_hi": 1.390802426,
+   "net_ci_crosses_zero": true,
+   "gross_ci_lo": -1.7944248054,
+   "gross_ci_hi": 2.2903308239,
+   "gross_ci_crosses_zero": true,
+   "forced_close_share": 0.030075188,
+   "avg_hold_bars": 22.992481203,
+   "gross_per_trade": 98.9473684211,
+   "retention_vs_B0": -1.0071616318,
+   "retention_zerocost_vs_B0": 0.2646361648,
+   "note": "achievable (open of bar t+k); k shifts BOTH entry and exit by k bars"
+  },
+  {
+   "k": 6,
+   "sharpe_net": -0.6177767472,
+   "net_pnl": -41820.6620799994,
+   "gross_pnl": 21160.0000000006,
+   "slip_cost": 10640.0,
+   "fee_cost": 52340.66208,
+   "n_trades": 133,
+   "win_rate": 0.4887218045,
+   "max_drawdown": -85737.9037199999,
+   "sharpe_zerocost_k": 0.3112084715,
+   "net_pnl_zerocost_k": 21160.0000000006,
+   "net_ci_lo": -2.6353311104,
+   "net_ci_hi": 1.4177895477,
+   "net_ci_crosses_zero": true,
+   "gross_ci_lo": -1.7207108556,
+   "gross_ci_hi": 2.3744666402,
+   "gross_ci_crosses_zero": true,
+   "forced_close_share": 0.030075188,
+   "avg_hold_bars": 23.007518797,
+   "gross_per_trade": 159.0977443609,
+   "retention_vs_B0": -0.8757719924,
+   "retention_zerocost_vs_B0": 0.4411750107,
+   "note": "achievable (open of bar t+k); k shifts BOTH entry and exit by k bars"
+  },
+  {
+   "k": 8,
+   "sharpe_net": -0.3307705326,
+   "net_pnl": -23182.0263599998,
+   "gross_pnl": 37960.0000000002,
+   "slip_cost": 10320.0,
+   "fee_cost": 50822.02636,
+   "n_trades": 129,
+   "win_rate": 0.4728682171,
+   "max_drawdown": -75225.7623999999,
+   "sharpe_zerocost_k": 0.5383446618,
+   "net_pnl_zerocost_k": 37960.0000000002,
+   "net_ci_lo": -2.4504094437,
+   "net_ci_hi": 1.6872273357,
+   "net_ci_crosses_zero": true,
+   "gross_ci_lo": -1.5413177392,
+   "gross_ci_hi": 2.5145581616,
+   "gross_ci_crosses_zero": true,
+   "forced_close_share": 0.0310077519,
+   "avg_hold_bars": 23.6356589147,
+   "gross_per_trade": 294.2635658915,
+   "retention_vs_B0": -0.4689065583,
+   "retention_zerocost_vs_B0": 0.7631675669,
+   "note": "achievable (open of bar t+k); k shifts BOTH entry and exit by k bars"
+  },
+  {
+   "k": 10,
+   "sharpe_net": -0.0880196864,
+   "net_pnl": -6276.87316,
+   "gross_pnl": 53440.0,
+   "slip_cost": 10080.0,
+   "fee_cost": 49636.87316,
+   "n_trades": 126,
+   "win_rate": 0.5,
+   "max_drawdown": -67034.026319999,
+   "sharpe_zerocost_k": 0.7454030761,
+   "net_pnl_zerocost_k": 53440.0,
+   "net_ci_lo": -2.2248943818,
+   "net_ci_hi": 1.8830999961,
+   "net_ci_crosses_zero": true,
+   "gross_ci_lo": -1.3201912892,
+   "gross_ci_hi": 2.7775888561,
+   "gross_ci_crosses_zero": true,
+   "forced_close_share": 0.0317460317,
+   "avg_hold_bars": 24.9841269841,
+   "gross_per_trade": 424.126984127,
+   "retention_vs_B0": -0.124778371,
+   "retention_zerocost_vs_B0": 1.0566974883,
+   "note": "achievable (open of bar t+k); k shifts BOTH entry and exit by k bars"
+  },
+  {
+   "k": 12,
+   "sharpe_net": 0.4106235554,
+   "net_pnl": 30180.6571199998,
+   "gross_pnl": 89439.9999999998,
+   "slip_cost": 10000.0,
+   "fee_cost": 49259.34288,
+   "n_trades": 125,
+   "win_rate": 0.488,
+   "max_drawdown": -56906.7954799994,
+   "sharpe_zerocost_k": 1.2074026036,
+   "net_pnl_zerocost_k": 89439.9999999998,
+   "net_ci_lo": -1.740578529,
+   "net_ci_hi": 2.3115105454,
+   "net_ci_crosses_zero": true,
+   "gross_ci_lo": -0.8869813506,
+   "gross_ci_hi": 3.0562717485,
+   "gross_ci_crosses_zero": true,
+   "forced_close_share": 0.04,
+   "avg_hold_bars": 26.776,
+   "gross_per_trade": 715.52,
+   "retention_vs_B0": 0.5821077126,
+   "retention_zerocost_vs_B0": 1.7116367499,
+   "note": "achievable (open of bar t+k); k shifts BOTH entry and exit by k bars"
+  }
+ ],
+ "latency_curve_note": "The k knob shifts BOTH legs: entry fills at open(t+k) and the exit fills at open(j+k). k is therefore a joint entry/exit timing shift, not a pure latency sensitivity; larger k also implies a longer average hold (avg_hold_bars). Every per-k net and gross Sharpe has a bootstrap 95% CI that crosses zero, so the non-monotone shape must be read as point estimates on a small sample (n_trades 125-134), not as evidence that latency is harmless.",
+ "cost_grid_im": [
+  {
+   "slip_ticks_per_side": 0.0,
+   "fee_close_rate": 0.0,
+   "sharpe_net": 0.5314798164,
+   "net_pnl": 37888.4044800012,
+   "n_trades": 134,
+   "win_rate": 0.6194029851,
+   "slip_cost": 0.0,
+   "fee_cost": 4791.59552,
+   "round_trip_cost_cny": 35.8576668341,
+   "is_published": false
+  },
+  {
+   "slip_ticks_per_side": 0.0,
+   "fee_close_rate": 0.000115,
+   "sharpe_net": 0.1960096669,
+   "net_pnl": 13925.3806800012,
+   "n_trades": 134,
+   "win_rate": 0.5746268657,
+   "slip_cost": 0.0,
+   "fee_cost": 28754.61932,
+   "round_trip_cost_cny": 215.1460010043,
+   "is_published": false
+  },
+  {
+   "slip_ticks_per_side": 0.0,
+   "fee_close_rate": 0.00023,
+   "sharpe_net": -0.1416641703,
+   "net_pnl": -10037.6431199988,
+   "n_trades": 134,
+   "win_rate": 0.5597014925,
+   "slip_cost": 0.0,
+   "fee_cost": 52717.64312,
+   "round_trip_cost_cny": 394.4343351746,
+   "is_published": false
+  },
+  {
+   "slip_ticks_per_side": 0.0,
+   "fee_close_rate": 0.00046,
+   "sharpe_net": -0.8205096932,
+   "net_pnl": -57963.6907199988,
+   "n_trades": 134,
+   "win_rate": 0.5298507463,
+   "slip_cost": 0.0,
+   "fee_cost": 100643.69072,
+   "round_trip_cost_cny": 753.0110035152,
+   "is_published": false
+  },
+  {
+   "slip_ticks_per_side": 0.5,
+   "fee_close_rate": 0.0,
+   "sharpe_net": 0.4566558917,
+   "net_pnl": 32528.4044800012,
+   "n_trades": 134,
+   "win_rate": 0.6119402985,
+   "slip_cost": 5360.0,
+   "fee_cost": 4791.59552,
+   "round_trip_cost_cny": 75.8576668341,
+   "is_published": false
+  },
+  {
+   "slip_ticks_per_side": 0.5,
+   "fee_close_rate": 0.000115,
+   "sharpe_net": 0.1206394415,
+   "net_pnl": 8565.3806800012,
+   "n_trades": 134,
+   "win_rate": 0.5746268657,
+   "slip_cost": 5360.0,
+   "fee_cost": 28754.61932,
+   "round_trip_cost_cny": 255.1460010043,
+   "is_published": false
+  },
+  {
+   "slip_ticks_per_side": 0.5,
+   "fee_close_rate": 0.00023,
+   "sharpe_net": -0.2174101615,
+   "net_pnl": -15397.6431199988,
+   "n_trades": 134,
+   "win_rate": 0.5597014925,
+   "slip_cost": 5360.0,
+   "fee_cost": 52717.64312,
+   "round_trip_cost_cny": 434.4343351746,
+   "is_published": false
+  },
+  {
+   "slip_ticks_per_side": 0.5,
+   "fee_close_rate": 0.00046,
+   "sharpe_net": -0.896476324,
+   "net_pnl": -63323.6907199988,
+   "n_trades": 134,
+   "win_rate": 0.5298507463,
+   "slip_cost": 5360.0,
+   "fee_cost": 100643.69072,
+   "round_trip_cost_cny": 793.0110035152,
+   "is_published": false
+  },
+  {
+   "slip_ticks_per_side": 1.0,
+   "fee_close_rate": 0.0,
+   "sharpe_net": 0.3816979951,
+   "net_pnl": 27168.4044800012,
+   "n_trades": 134,
+   "win_rate": 0.6044776119,
+   "slip_cost": 10720.0,
+   "fee_cost": 4791.59552,
+   "round_trip_cost_cny": 115.8576668341,
+   "is_published": false
+  },
+  {
+   "slip_ticks_per_side": 1.0,
+   "fee_close_rate": 0.000115,
+   "sharpe_net": 0.0451728799,
+   "net_pnl": 3205.3806800012,
+   "n_trades": 134,
+   "win_rate": 0.5746268657,
+   "slip_cost": 10720.0,
+   "fee_cost": 28754.61932,
+   "round_trip_cost_cny": 295.1460010043,
+   "is_published": false
+  },
+  {
+   "slip_ticks_per_side": 1.0,
+   "fee_close_rate": 0.00023,
+   "sharpe_net": -0.2932135171,
+   "net_pnl": -20757.6431199988,
+   "n_trades": 134,
+   "win_rate": 0.5597014925,
+   "slip_cost": 10720.0,
+   "fee_cost": 52717.64312,
+   "round_trip_cost_cny": 474.4343351746,
+   "is_published": true
+  },
+  {
+   "slip_ticks_per_side": 1.0,
+   "fee_close_rate": 0.00046,
+   "sharpe_net": -0.9724201284,
+   "net_pnl": -68683.6907199988,
+   "n_trades": 134,
+   "win_rate": 0.5298507463,
+   "slip_cost": 10720.0,
+   "fee_cost": 100643.69072,
+   "round_trip_cost_cny": 833.0110035152,
+   "is_published": false
+  },
+  {
+   "slip_ticks_per_side": 2.0,
+   "fee_close_rate": 0.0,
+   "sharpe_net": 0.2314136082,
+   "net_pnl": 16448.4044800012,
+   "n_trades": 134,
+   "win_rate": 0.5895522388,
+   "slip_cost": 21440.0,
+   "fee_cost": 4791.59552,
+   "round_trip_cost_cny": 195.8576668341,
+   "is_published": false
+  },
+  {
+   "slip_ticks_per_side": 2.0,
+   "fee_close_rate": 0.000115,
+   "sharpe_net": -0.1060146272,
+   "net_pnl": -7514.6193199988,
+   "n_trades": 134,
+   "win_rate": 0.5597014925,
+   "slip_cost": 21440.0,
+   "fee_cost": 28754.61932,
+   "round_trip_cost_cny": 375.1460010043,
+   "is_published": false
+  },
+  {
+   "slip_ticks_per_side": 2.0,
+   "fee_close_rate": 0.00023,
+   "sharpe_net": -0.4449567728,
+   "net_pnl": -31477.6431199988,
+   "n_trades": 134,
+   "win_rate": 0.552238806,
+   "slip_cost": 21440.0,
+   "fee_cost": 52717.64312,
+   "round_trip_cost_cny": 554.4343351746,
+   "is_published": false
+  },
+  {
+   "slip_ticks_per_side": 2.0,
+   "fee_close_rate": 0.00046,
+   "sharpe_net": -1.1242030958,
+   "net_pnl": -79403.6907199988,
+   "n_trades": 134,
+   "win_rate": 0.5149253731,
+   "slip_cost": 21440.0,
+   "fee_cost": 100643.69072,
+   "round_trip_cost_cny": 913.0110035152,
+   "is_published": false
+  },
+  {
+   "slip_ticks_per_side": 3.0,
+   "fee_close_rate": 0.0,
+   "sharpe_net": 0.0806940829,
+   "net_pnl": 5728.4044800012,
+   "n_trades": 134,
+   "win_rate": 0.5746268657,
+   "slip_cost": 32160.0,
+   "fee_cost": 4791.59552,
+   "round_trip_cost_cny": 275.8576668341,
+   "is_published": false
+  },
+  {
+   "slip_ticks_per_side": 3.0,
+   "fee_close_rate": 0.000115,
+   "sharpe_net": -0.2574830288,
+   "net_pnl": -18234.6193199988,
+   "n_trades": 134,
+   "win_rate": 0.5597014925,
+   "slip_cost": 32160.0,
+   "fee_cost": 28754.61932,
+   "round_trip_cost_cny": 455.1460010043,
+   "is_published": false
+  },
+  {
+   "slip_ticks_per_side": 3.0,
+   "fee_close_rate": 0.00023,
+   "sharpe_net": -0.5968224875,
+   "net_pnl": -42197.6431199988,
+   "n_trades": 134,
+   "win_rate": 0.5447761194,
+   "slip_cost": 32160.0,
+   "fee_cost": 52717.64312,
+   "round_trip_cost_cny": 634.4343351746,
+   "is_published": false
+  },
+  {
+   "slip_ticks_per_side": 3.0,
+   "fee_close_rate": 0.00046,
+   "sharpe_net": -1.275786394,
+   "net_pnl": -90123.6907199988,
+   "n_trades": 134,
+   "win_rate": 0.5149253731,
+   "slip_cost": 32160.0,
+   "fee_cost": 100643.69072,
+   "round_trip_cost_cny": 993.0110035152,
+   "is_published": false
+  }
+ ],
+ "breakeven": {
+  "slip_ticks_by_fee": {
+   "0.0": null,
+   "0.000115": 1.2990093386009323,
+   "0.00023": null,
+   "0.00046": null
+  },
+  "fee_close_rate_by_slip": {
+   "0.0": 0.00018182840823517782,
+   "0.5": 0.00015610523972848738,
+   "1.0": 0.00013038273329447404,
+   "2.0": 7.893667010786784e-05
+  },
+  "definition": "linear interpolation of the OOS net Sharpe through zero on the scanned grid; 'None' = no zero crossing inside the scanned range"
+ },
+ "value_accounting": {
+  "B0_sharpe": 0.7054082027969119,
+  "B0_net_pnl": 50080.0000000012,
+  "net_sharpe_frozen_cost": -0.2932135170977776,
+  "net_pnl_frozen_cost": -20757.643119998793,
+  "value_retention_vs_B0": -0.4156650233654771,
+  "value_retention_clipped_at_0": 0.0,
+  "k1_zerocost_sharpe": 0.5982242860505654,
+  "latency_only_retention": 0.848054053920316,
+  "slippage_only_retention": 0.6360778998008505,
+  "gross_per_trade_cny": 318.5074626865761,
+  "total_cost_per_trade_cny": 473.4152471641791,
+  "cost_to_edge_ratio": 1.4863552746016453,
+  "avg_notional_cny": 1554703.2835820895,
+  "frozen_cost_bps_of_notional": 3.045052082693324
+ },
+ "value_retention_by_cost_regime": {
+  "B0_k0_zerocost": {
+   "sharpe": 0.7054082027969119,
+   "retention": 1.0,
+   "note": "idealized; not achievable"
+  },
+  "k1_zerocost": {
+   "sharpe": 0.5982242860505654,
+   "retention": 0.848054053920316,
+   "note": "latency only"
+  },
+  "B1_like_im_2tick_rt_fee_0.5bp": {
+   "sharpe": 0.15663437520362508,
+   "net_pnl": 11124.782000001182,
+   "retention": 0.22204785056734075,
+   "cost_per_trade_cny": 235.48670149253732,
+   "note": "AG-calibrated cost level applied to IM: 1 tick/side + 万0.5 both legs (computed by step6 b1_scenario, not hardcoded)"
+  },
+  "published_im_fee_2.3bp_1tick": {
+   "sharpe": -0.2932135170977776,
+   "net_pnl": -20757.643119998793,
+   "retention": -0.4156650233654771,
+   "cost_per_trade_cny": 473.4152471641791,
+   "note": "frozen baseline cost (README §4 fee schedule, 1 tick/side)"
+  }
+ },
+ "uncertainty": {
+  "method": {
+   "bootstrap_resamples": 10000,
+   "seed": 20261026,
+   "resample_unit": "daily net PnL, iid with replacement",
+   "sharpe_definition": "mean/std of daily PnL x sqrt(252), zero-PnL days included",
+   "t_stat_definition": "annualized Sharpe / sqrt(252) * sqrt(n_days); t-stat of the daily mean",
+   "oos_window": [
+    "20251023",
+    "20260930"
+   ],
+   "n_days": 231
+  },
+  "sharpe_ci": {
+   "net_published_cost_k1": {
+    "sharpe": -0.2932135170977773,
+    "t_stat_daily_mean": -0.28073056962998855,
+    "ci95": [
+     -2.332151548136712,
+     1.7934616065494078
+    ],
+    "crosses_zero": true
+   },
+   "gross_k1_zerocost": {
+    "sharpe": 0.5982242860505651,
+    "t_stat_daily_mean": 0.5727561479829928,
+    "ci95": [
+     -1.44025989549934,
+     2.64888418556673
+    ],
+    "crosses_zero": true
+   },
+   "B0_k0_zerocost": {
+    "sharpe": 0.705408202796913,
+    "t_stat_daily_mean": 0.6753769353914447,
+    "ci95": [
+     -1.3184676058185647,
+     2.8523921554680287
+    ],
+    "crosses_zero": true
+   },
+   "B1_1tick_0.5bp_both_legs": {
+    "sharpe": 0.15663437520362516,
+    "t_stat_daily_mean": 0.14996599682642792,
+    "ci95": [
+     -1.8404601493514403,
+     2.263410600392473
+    ],
+    "crosses_zero": true
+   },
+   "slip_only_zerofee": {
+    "sharpe": 0.44869456813735226,
+    "t_stat_daily_mean": 0.42959234263772433,
+    "ci95": [
+     -1.589721985152382,
+     2.526293822951011
+    ],
+    "crosses_zero": true
+   }
+  },
+  "retention_ratio_ci": {
+   "latency_only": {
+    "point_estimate": 0.8480540539203141,
+    "ci95": [
+     -0.8768672666042227,
+     0.9849458536674561
+    ],
+    "crosses_zero": true
+   },
+   "slippage_only": {
+    "point_estimate": 0.6360778998008497,
+    "ci95": [
+     -3.4622912521560596,
+     0.9200069494034301
+    ],
+    "crosses_zero": true
+   },
+   "B1_vs_B0": {
+    "point_estimate": 0.22204785056734053,
+    "ci95": [
+     -8.616514315573726,
+     0.8179602787195747
+    ],
+    "crosses_zero": true
+   },
+   "published_vs_B0": {
+    "point_estimate": -0.41566502336547606,
+    "ci95": [
+     -14.816054166132508,
+     0.6599089832564125
+    ],
+    "crosses_zero": true
+   }
+  },
+  "morning_afternoon_half_stability": [
+   {
+    "window": "oos_half_1",
+    "leg": "afternoon",
+    "n_days": 115,
+    "n_trades": 49,
+    "sharpe": -3.156020393473,
+    "net_pnl": -84540.75027999905
+   },
+   {
+    "window": "oos_half_1",
+    "leg": "morning",
+    "n_days": 115,
+    "n_trades": 24,
+    "sharpe": 3.4161129114365965,
+    "net_pnl": 83327.15487999999
+   },
+   {
+    "window": "oos_half_2",
+    "leg": "afternoon",
+    "n_days": 116,
+    "n_trades": 35,
+    "sharpe": -0.23125905679394318,
+    "net_pnl": -6602.8388399999985
+   },
+   {
+    "window": "oos_half_2",
+    "leg": "morning",
+    "n_days": 116,
+    "n_trades": 26,
+    "sharpe": -0.7302402710376481,
+    "net_pnl": -12941.208879999747
+   },
+   {
+    "note": "entry_bar_time < 12:00 = morning leg; >= 13:01 = afternoon leg (14:30 guard stops later entries); each half uses its own trading days as the Sharpe calendar, zero-PnL days included; n_trades per cell is small"
+   }
+  ],
+  "latency_k_ci_pointer": {
+   "source_file": "latency_curve_im.csv",
+   "source_script": "scripts/step6_sensitivity.py",
+   "n_k": 10,
+   "k_values": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    8,
+    10,
+    12
+   ],
+   "net_ci_all_cross_zero": true,
+   "gross_ci_all_cross_zero": true,
+   "note": "Per-k 95% bootstrap CIs (10,000 resamples, seed 20261026+k) are stored point-by-point in latency_curve_im.csv (net_ci_lo/hi, gross_ci_lo/hi); this pointer records coverage only and deliberately does not duplicate the numbers."
+  },
+  "note": "All Sharpe ratios and retention ratios are POINT ESTIMATES; the 95% bootstrap intervals of the Sharpe ratios cross 0 (net t=-0.28, gross k=1 zero-cost t=0.57), so they cannot support a 'how much value latency vs slippage vs fee each took' decomposition. The cost arithmetic (cost/edge = 1.49; break-even fee <= 万1.30 at 1 tick slippage) is an identity that does not depend on significance and remains the robust pillar of the negative conclusion."
+ },
+ "ag_robustness": {
+  "latency_curve": [
+   {
+    "k": 0,
+    "sharpe_net": -2.3904809993,
+    "net_pnl": -122469.25875,
+    "gross_pnl": -93045.0,
+    "slip_cost": 15780.0,
+    "fee_cost": 13644.25875,
+    "n_trades": 526,
+    "win_rate": 0.5494296578,
+    "max_drawdown": -122803.5,
+    "sharpe_fee0": -2.1257277164,
+    "net_pnl_fee0": -108825.0,
+    "sharpe_zerocost_k": -1.8180442412,
+    "net_pnl_zerocost_k": -93045.0,
+    "retention_vs_B0": null,
+    "retention_zerocost_vs_B0": null,
+    "note": "k=0 same-bar close fill, idealized / NOT achievable"
+   },
+   {
+    "k": 1,
+    "sharpe_net": -2.3148723719,
+    "net_pnl": -119934.5625,
+    "gross_pnl": -90510.0,
+    "slip_cost": 15780.0,
+    "fee_cost": 13644.5625,
+    "n_trades": 526,
+    "win_rate": 0.5551330798,
+    "max_drawdown": -119934.5625,
+    "sharpe_fee0": -2.0526988242,
+    "net_pnl_fee0": -106290.0,
+    "sharpe_zerocost_k": -1.7481732043,
+    "net_pnl_zerocost_k": -90510.0,
+    "retention_vs_B0": null,
+    "retention_zerocost_vs_B0": null,
+    "note": "achievable (open of bar t+k)"
+   },
+   {
+    "k": 2,
+    "sharpe_net": -2.6529945401,
+    "net_pnl": -130724.45325,
+    "gross_pnl": -101415.0,
+    "slip_cost": 15720.0,
+    "fee_cost": 13589.45325,
+    "n_trades": 524,
+    "win_rate": 0.5400763359,
+    "max_drawdown": -130747.3597499999,
+    "sharpe_fee0": -2.378701541,
+    "net_pnl_fee0": -117135.0,
+    "sharpe_zerocost_k": -2.0596176839,
+    "net_pnl_zerocost_k": -101415.0,
+    "retention_vs_B0": null,
+    "retention_zerocost_vs_B0": null,
+    "note": "achievable (open of bar t+k)"
+   },
+   {
+    "k": 3,
+    "sharpe_net": -1.9226112939,
+    "net_pnl": -104414.61525,
+    "gross_pnl": -75285.0,
+    "slip_cost": 15630.0,
+    "fee_cost": 13499.61525,
+    "n_trades": 521,
+    "win_rate": 0.5355086372,
+    "max_drawdown": -104842.512,
+    "sharpe_fee0": -1.6747973538,
+    "net_pnl_fee0": -90915.0,
+    "sharpe_zerocost_k": -1.3869598155,
+    "net_pnl_zerocost_k": -75285.0,
+    "retention_vs_B0": null,
+    "retention_zerocost_vs_B0": null,
+    "note": "achievable (open of bar t+k)"
+   },
+   {
+    "k": 4,
+    "sharpe_net": -1.6563804925,
+    "net_pnl": -84758.076,
+    "gross_pnl": -55800.0,
+    "slip_cost": 15540.0,
+    "fee_cost": 13418.076,
+    "n_trades": 518,
+    "win_rate": 0.5463320463,
+    "max_drawdown": -85260.9659999999,
+    "sharpe_fee0": -1.3942377573,
+    "net_pnl_fee0": -71340.0,
+    "sharpe_zerocost_k": -1.0902919743,
+    "net_pnl_zerocost_k": -55800.0,
+    "retention_vs_B0": null,
+    "retention_zerocost_vs_B0": null,
+    "note": "achievable (open of bar t+k)"
+   },
+   {
+    "k": 5,
+    "sharpe_net": -1.4245844376,
+    "net_pnl": -65068.152,
+    "gross_pnl": -36690.0,
+    "slip_cost": 15240.0,
+    "fee_cost": 13138.152,
+    "n_trades": 508,
+    "win_rate": 0.5374015748,
+    "max_drawdown": -75808.47525,
+    "sharpe_fee0": -1.1374791367,
+    "net_pnl_fee0": -51930.0,
+    "sharpe_zerocost_k": -0.8037370517,
+    "net_pnl_zerocost_k": -36690.0,
+    "retention_vs_B0": null,
+    "retention_zerocost_vs_B0": null,
+    "note": "achievable (open of bar t+k)"
+   },
+   {
+    "k": 6,
+    "sharpe_net": -1.5360990639,
+    "net_pnl": -76780.7805,
+    "gross_pnl": -48540.0,
+    "slip_cost": 15180.0,
+    "fee_cost": 13060.7805,
+    "n_trades": 506,
+    "win_rate": 0.5335968379,
+    "max_drawdown": -88731.318,
+    "sharpe_fee0": -1.2758862288,
+    "net_pnl_fee0": -63720.0,
+    "sharpe_zerocost_k": -0.9723460819,
+    "net_pnl_zerocost_k": -48540.0,
+    "retention_vs_B0": null,
+    "retention_zerocost_vs_B0": null,
+    "note": "achievable (open of bar t+k)"
+   },
+   {
+    "k": 8,
+    "sharpe_net": -2.1793182294,
+    "net_pnl": -99984.084,
+    "gross_pnl": -72360.0,
+    "slip_cost": 14850.0,
+    "fee_cost": 12774.084,
+    "n_trades": 495,
+    "win_rate": 0.4949494949,
+    "max_drawdown": -122291.95575,
+    "sharpe_fee0": -1.9033580477,
+    "net_pnl_fee0": -87210.0,
+    "sharpe_zerocost_k": -1.5809365496,
+    "net_pnl_zerocost_k": -72360.0,
+    "retention_vs_B0": null,
+    "retention_zerocost_vs_B0": null,
+    "note": "achievable (open of bar t+k)"
+   },
+   {
+    "k": 10,
+    "sharpe_net": -1.3727002333,
+    "net_pnl": -62527.2705,
+    "gross_pnl": -35400.0,
+    "slip_cost": 14580.0,
+    "fee_cost": 12547.2705,
+    "n_trades": 486,
+    "win_rate": 0.4794238683,
+    "max_drawdown": -90273.747,
+    "sharpe_fee0": -1.0982289656,
+    "net_pnl_fee0": -49980.0,
+    "sharpe_zerocost_k": -0.7784525179,
+    "net_pnl_zerocost_k": -35400.0,
+    "retention_vs_B0": null,
+    "retention_zerocost_vs_B0": null,
+    "note": "achievable (open of bar t+k)"
+   },
+   {
+    "k": 12,
+    "sharpe_net": -1.5066543158,
+    "net_pnl": -83413.224,
+    "gross_pnl": -56910.0,
+    "slip_cost": 14250.0,
+    "fee_cost": 12253.224,
+    "n_trades": 475,
+    "win_rate": 0.5115789474,
+    "max_drawdown": -120967.02975,
+    "sharpe_fee0": -1.2862179798,
+    "net_pnl_fee0": -71160.0,
+    "sharpe_zerocost_k": -1.0289586471,
+    "net_pnl_zerocost_k": -56910.0,
+    "retention_vs_B0": null,
+    "retention_zerocost_vs_B0": null,
+    "note": "achievable (open of bar t+k)"
+   }
+  ],
+  "comparison": {
+   "IM": {
+    "B0_sharpe_k0_zerocost": 0.7054082027969119,
+    "sharpe_k1_frozen_cost": -0.2932135170977776,
+    "value_retention_vs_B0": -0.4156650233654771,
+    "zerocost_retention_by_k": {
+     "0": 1.0,
+     "1": 0.8481,
+     "2": 0.1669,
+     "3": -0.128,
+     "4": 0.4901,
+     "5": 0.2646,
+     "6": 0.4412,
+     "8": 0.7632,
+     "10": 1.0567,
+     "12": 1.7116
+    },
+    "half_life_k_zerocost": null,
+    "latency_shape_note": "zero-cost gross Sharpe vs k is NON-monotonic (recovers at k>=4, e.g. k=8 retains ~76% of B0), so a single half-life is not a valid summary; see latency_curve_im.csv",
+    "gross_per_trade_cny": 318.5074626865761,
+    "cost_per_trade_cny": 473.4152471641791
+   },
+   "AG": {
+    "B0_sharpe_k0_zerocost": -1.8180442412370073,
+    "sharpe_k1_baseline_cost": -2.314872371932776,
+    "net_pnl_k1_baseline_cost": -119934.5625,
+    "n_trades_k1": 526,
+    "value_retention_vs_B0": null,
+    "zerocost_retention_by_k": {
+     "0": null,
+     "1": null,
+     "2": null,
+     "3": null,
+     "4": null,
+     "5": null,
+     "6": null,
+     "8": null,
+     "10": null,
+     "12": null
+    },
+    "half_life_k_zerocost": null,
+    "gross_per_trade_cny": -172.0722433460076,
+    "cost_per_trade_cny": 55.94023288973384,
+    "cost_model": {
+     "slip_ticks_per_side": 1.0,
+     "round_trip_ticks": 2.0,
+     "fee_rate_per_side": 5e-05,
+     "source": "AG成本校准研究 README §4-5 (2 tick baseline = 30 CNY/lot + 万0.5 fee scenario)"
+    }
+   }
+  },
+  "gross_edge_diagnostic": {
+   "IS": {
+    "window": [
+     "20220801",
+     "20250930"
+    ],
+    "n_trades": 1821,
+    "gross_pnl": -11685.0,
+    "gross_per_trade": -6.416803953871499,
+    "gross_by_dir": {
+     "-1": {
+      "sum": -2235.0,
+      "size": 924,
+      "mean": -2.4188311688
+     },
+     "1": {
+      "sum": -9450.0,
+      "size": 897,
+      "mean": -10.5351170569
+     }
+    },
+    "crosses_0230_0901_pause": {
+     "False": {
+      "sum": 1605.0,
+      "size": 1725,
+      "mean": 0.9304347826086956
+     },
+     "True": {
+      "sum": -13290.0,
+      "size": 96,
+      "mean": -138.4375
+     }
+    },
+    "note": "zero-cost, k=1: shows the gross edge before any latency/cost; 'crosses_0230_0901_pause' splits trades whose holding period spans the 02:30->09:01 daily break"
+   },
+   "OOS": {
+    "window": [
+     "20251023",
+     "20260930"
+    ],
+    "n_trades": 526,
+    "gross_pnl": -90510.0,
+    "gross_per_trade": -172.0722433460076,
+    "gross_by_dir": {
+     "-1": {
+      "sum": -64470.0,
+      "size": 251,
+      "mean": -256.8525896414
+     },
+     "1": {
+      "sum": -26040.0,
+      "size": 275,
+      "mean": -94.6909090909
+     }
+    },
+    "crosses_0230_0901_pause": {
+     "False": {
+      "sum": -127050.0,
+      "size": 484,
+      "mean": -262.5
+     },
+     "True": {
+      "sum": 36540.0,
+      "size": 42,
+      "mean": 870.0
+     }
+    },
+    "note": "zero-cost, k=1: shows the gross edge before any latency/cost; 'crosses_0230_0901_pause' splits trades whose holding period spans the 02:30->09:01 daily break"
+   }
+  },
+  "verdict": "AG transfer fails even at k=0 with zero cost (B0 Sharpe negative): the frozen IM contract carries no positive value on AG, so a retention ratio is not defined; the naive transfer's loss is dominated by the 02:30-09:01 session-pause trades in the IS window and by a wrong-signed edge in the OOS window"
+ },
+ "failure_conditions": [
+  "当 trend_regime=neutral 时 OOS 净夏普 = -2.41（85 个交易日 / 49 笔，净收益 -57,640 元/手），低于 0，应停用/规避该类交易日。",
+  "当 trend_regime=trend 时 OOS 净夏普 = -0.58（67 个交易日 / 36 笔，净收益 -16,515 元/手），低于 0，应停用/规避该类交易日。",
+  "当 vol20_tercile=high_vol 时 OOS 净夏普 = -1.26（100 个交易日 / 44 笔，净收益 -40,947 元/手），低于 0，应停用/规避该类交易日。",
+  "当 afternoon_entry(13:01-14:30) 时 OOS 净夏普 = -1.64（231 个交易日 / 84 笔，净收益 -91,144 元/手），低于 0，应停用/规避该类交易日。",
+  "当 dominant_switch_day_pm1 时 OOS 净夏普 = -4.53（13 个交易日 / 4 笔，净收益 -22,654 元/手），低于 0，应停用/规避该类交易日。"
+ ],
+ "failure_regime_thresholds": {
+  "trend_ratio_p67": 0.6066972501023331,
+  "trend_ratio_p33": 0.23594613670227488,
+  "vol20_tercile_edges": [
+   0.010356515648037119,
+   0.01601673397619777
+  ],
+  "definition": "r_t=|close-open|/mean(|high-low| over previous 20 days); vol20=20d std of daily close-to-close returns"
+ },
+ "failure_regimes": [
+  {
+   "regime": "ALL_OOS",
+   "threshold": "",
+   "n_days": 231,
+   "n_trades": 134,
+   "net_pnl": -20757.6431199988,
+   "sharpe": -0.2932135171,
+   "hit_day_rate": 0.2207792208,
+   "avg_daily_pnl": -89.8599269264
+  },
+  {
+   "regime": "trend_regime=neutral",
+   "threshold": "|close-open|/mean20(high-low): trend>=0.607, range<=0.236",
+   "n_days": 85,
+   "n_trades": 49,
+   "net_pnl": -57639.5138799998,
+   "sharpe": -2.4131105532,
+   "hit_day_rate": 0.1764705882,
+   "avg_daily_pnl": -678.111928
+  },
+  {
+   "regime": "trend_regime=range",
+   "threshold": "|close-open|/mean20(high-low): trend>=0.607, range<=0.236",
+   "n_days": 79,
+   "n_trades": 49,
+   "net_pnl": 53397.2807600005,
+   "sharpe": 3.6739568638,
+   "hit_day_rate": 0.3164556962,
+   "avg_daily_pnl": 675.9149463291
+  },
+  {
+   "regime": "trend_regime=trend",
+   "threshold": "|close-open|/mean20(high-low): trend>=0.607, range<=0.236",
+   "n_days": 67,
+   "n_trades": 36,
+   "net_pnl": -16515.4099999995,
+   "sharpe": -0.5775730931,
+   "hit_day_rate": 0.1641791045,
+   "avg_daily_pnl": -246.4986567164
+  },
+  {
+   "regime": "vol20_tercile=high_vol",
+   "threshold": "20d realized vol edges from IS: 0.01036 / 0.01602",
+   "n_days": 100,
+   "n_trades": 44,
+   "net_pnl": -40947.0517199996,
+   "sharpe": -1.2623235091,
+   "hit_day_rate": 0.15,
+   "avg_daily_pnl": -409.4705172
+  },
+  {
+   "regime": "vol20_tercile=low_vol",
+   "threshold": "20d realized vol edges from IS: 0.01036 / 0.01602",
+   "n_days": 6,
+   "n_trades": 7,
+   "net_pnl": 7124.5406399999,
+   "sharpe": 8.1434996138,
+   "hit_day_rate": 0.3333333333,
+   "avg_daily_pnl": 1187.42344
+  },
+  {
+   "regime": "vol20_tercile=mid_vol",
+   "threshold": "20d realized vol edges from IS: 0.01036 / 0.01602",
+   "n_days": 125,
+   "n_trades": 83,
+   "net_pnl": 13064.8679600009,
+   "sharpe": 0.3512316501,
+   "hit_day_rate": 0.272,
+   "avg_daily_pnl": 104.51894368
+  },
+  {
+   "regime": "morning_entry(09:31-11:59)",
+   "threshold": "entry fill clock",
+   "n_days": 231,
+   "n_trades": 50,
+   "net_pnl": 70385.9460000003,
+   "sharpe": 1.6365261241,
+   "hit_day_rate": 0.1298701299,
+   "avg_daily_pnl": 304.7010649351
+  },
+  {
+   "regime": "afternoon_entry(13:01-14:30)",
+   "threshold": "entry fill clock",
+   "n_days": 231,
+   "n_trades": 84,
+   "net_pnl": -91143.5891199991,
+   "sharpe": -1.6434011976,
+   "hit_day_rate": 0.1428571429,
+   "avg_daily_pnl": -394.5609918615
+  },
+  {
+   "regime": "dominant_switch_day_pm1",
+   "threshold": "roll-over dates in OOS window +/-1 trading day (13 days)",
+   "n_days": 13,
+   "n_trades": 4,
+   "net_pnl": -22654.09196,
+   "sharpe": -4.5262665451,
+   "hit_day_rate": 0.0769230769,
+   "avg_daily_pnl": -1742.6224584615
+  },
+  {
+   "regime": "non_switch_days",
+   "threshold": "all other OOS trading days",
+   "n_days": 218,
+   "n_trades": 130,
+   "net_pnl": 1896.4488400012,
+   "sharpe": 0.0288914743,
+   "hit_day_rate": 0.2293577982,
+   "avg_daily_pnl": 8.6993066055
+  }
+ ],
+ "proxy_signal": {
+  "label": "分钟成交量代理，非订单流失衡 (minute-volume proxy, NOT order-flow imbalance / OFI)",
+  "rows": [
+   {
+    "sample": "IS",
+    "signal": "VWAP deviation (main)",
+    "n_trades": 512,
+    "sharpe_net": -1.1148281667,
+    "net_pnl": -183073.7458399996,
+    "sharpe_gross": 0.0810437555,
+    "gross_pnl": 13360.0000000004,
+    "label_note": "primary signal"
+   },
+   {
+    "sample": "IS",
+    "signal": "minute-volume proxy (flow_imbalance)",
+    "n_trades": 960,
+    "sharpe_net": -1.3671694664,
+    "net_pnl": -292775.8147599965,
+    "sharpe_gross": 0.3597753389,
+    "gross_pnl": 76760.0000000035,
+    "label_note": "分钟成交量代理，非订单流失衡 (NOT order-flow imbalance / OFI)"
+   },
+   {
+    "sample": "OOS",
+    "signal": "VWAP deviation (main)",
+    "n_trades": 134,
+    "sharpe_net": -0.2932135171,
+    "net_pnl": -20757.6431199988,
+    "sharpe_gross": 0.5982242861,
+    "gross_pnl": 42680.0000000012,
+    "label_note": "primary signal"
+   },
+   {
+    "sample": "OOS",
+    "signal": "minute-volume proxy (flow_imbalance)",
+    "n_trades": 0,
+    "sharpe_net": null,
+    "net_pnl": null,
+    "sharpe_gross": null,
+    "gross_pnl": null,
+    "label_note": "SKIPPED: proxy signal was already invalid in IS (sharpe<=0 or trades<200); no OOS pass was run"
+   }
+  ],
+  "is_valid": false,
+  "definition": "flow_imbalance = sum_30(((close-low)/(high-low)-0.5)*2*vol)/sum_30(vol), then z-scored over 30 bars; identical entry/exit/guard/cost framework"
+ },
+ "ofi_upgrade": {
+  "decision": "not立项 this cycle",
+  "evidence_file": "ofi_evidence.json",
+  "local_inventory": "minute bars only (IM, AG); no futures/A-share order book, L2 or tick-by-tick data; single-day convertible-bond sample cannot support an OFI panel"
+ },
+ "scope_boundaries": [
+  "分钟成交量代理一律称「分钟成交量代理」，不得称为订单流失衡 / OFI",
+  "OFI 升阶需真实盘口/L2/逐笔数据，本期不立项",
+  "不开发执行调度/算法（Q16 范围），不做盘口微观结构建模",
+  "1 手固定仓位结论不代表真实大单市场冲击；结论限于 CFFEX/SHFE 公示费率与模拟成交口径",
+  "k=0 为不可实现的理想上界，仅作衰减参照",
+  "费用率为 README §4 初值，get_future_detail 无费率字段，未能在本会话复核公示值"
+ ]
+}

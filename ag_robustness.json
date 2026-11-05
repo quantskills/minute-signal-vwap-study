@@ -1,0 +1,322 @@
+{
+ "oos_window": [
+  "20251023",
+  "20260930"
+ ],
+ "frozen_params_transferred": {
+  "theta_in": 2.5,
+  "theta_out": 0.25,
+  "trend_guard": true,
+  "trend_tstat_thr": 3.0,
+  "vwap_window": 30,
+  "sigma_window": 30,
+  "trend_window": 30,
+  "entry_cutoff": "14:30:00",
+  "mode": "vwap"
+ },
+ "ag_latency_curve": [
+  {
+   "k": 0,
+   "sharpe_net": -2.3904809993,
+   "net_pnl": -122469.25875,
+   "gross_pnl": -93045.0,
+   "slip_cost": 15780.0,
+   "fee_cost": 13644.25875,
+   "n_trades": 526,
+   "win_rate": 0.5494296578,
+   "max_drawdown": -122803.5,
+   "sharpe_fee0": -2.1257277164,
+   "net_pnl_fee0": -108825.0,
+   "sharpe_zerocost_k": -1.8180442412,
+   "net_pnl_zerocost_k": -93045.0,
+   "retention_vs_B0": null,
+   "retention_zerocost_vs_B0": null,
+   "note": "k=0 same-bar close fill, idealized / NOT achievable"
+  },
+  {
+   "k": 1,
+   "sharpe_net": -2.3148723719,
+   "net_pnl": -119934.5625,
+   "gross_pnl": -90510.0,
+   "slip_cost": 15780.0,
+   "fee_cost": 13644.5625,
+   "n_trades": 526,
+   "win_rate": 0.5551330798,
+   "max_drawdown": -119934.5625,
+   "sharpe_fee0": -2.0526988242,
+   "net_pnl_fee0": -106290.0,
+   "sharpe_zerocost_k": -1.7481732043,
+   "net_pnl_zerocost_k": -90510.0,
+   "retention_vs_B0": null,
+   "retention_zerocost_vs_B0": null,
+   "note": "achievable (open of bar t+k)"
+  },
+  {
+   "k": 2,
+   "sharpe_net": -2.6529945401,
+   "net_pnl": -130724.45325,
+   "gross_pnl": -101415.0,
+   "slip_cost": 15720.0,
+   "fee_cost": 13589.45325,
+   "n_trades": 524,
+   "win_rate": 0.5400763359,
+   "max_drawdown": -130747.3597499999,
+   "sharpe_fee0": -2.378701541,
+   "net_pnl_fee0": -117135.0,
+   "sharpe_zerocost_k": -2.0596176839,
+   "net_pnl_zerocost_k": -101415.0,
+   "retention_vs_B0": null,
+   "retention_zerocost_vs_B0": null,
+   "note": "achievable (open of bar t+k)"
+  },
+  {
+   "k": 3,
+   "sharpe_net": -1.9226112939,
+   "net_pnl": -104414.61525,
+   "gross_pnl": -75285.0,
+   "slip_cost": 15630.0,
+   "fee_cost": 13499.61525,
+   "n_trades": 521,
+   "win_rate": 0.5355086372,
+   "max_drawdown": -104842.512,
+   "sharpe_fee0": -1.6747973538,
+   "net_pnl_fee0": -90915.0,
+   "sharpe_zerocost_k": -1.3869598155,
+   "net_pnl_zerocost_k": -75285.0,
+   "retention_vs_B0": null,
+   "retention_zerocost_vs_B0": null,
+   "note": "achievable (open of bar t+k)"
+  },
+  {
+   "k": 4,
+   "sharpe_net": -1.6563804925,
+   "net_pnl": -84758.076,
+   "gross_pnl": -55800.0,
+   "slip_cost": 15540.0,
+   "fee_cost": 13418.076,
+   "n_trades": 518,
+   "win_rate": 0.5463320463,
+   "max_drawdown": -85260.9659999999,
+   "sharpe_fee0": -1.3942377573,
+   "net_pnl_fee0": -71340.0,
+   "sharpe_zerocost_k": -1.0902919743,
+   "net_pnl_zerocost_k": -55800.0,
+   "retention_vs_B0": null,
+   "retention_zerocost_vs_B0": null,
+   "note": "achievable (open of bar t+k)"
+  },
+  {
+   "k": 5,
+   "sharpe_net": -1.4245844376,
+   "net_pnl": -65068.152,
+   "gross_pnl": -36690.0,
+   "slip_cost": 15240.0,
+   "fee_cost": 13138.152,
+   "n_trades": 508,
+   "win_rate": 0.5374015748,
+   "max_drawdown": -75808.47525,
+   "sharpe_fee0": -1.1374791367,
+   "net_pnl_fee0": -51930.0,
+   "sharpe_zerocost_k": -0.8037370517,
+   "net_pnl_zerocost_k": -36690.0,
+   "retention_vs_B0": null,
+   "retention_zerocost_vs_B0": null,
+   "note": "achievable (open of bar t+k)"
+  },
+  {
+   "k": 6,
+   "sharpe_net": -1.5360990639,
+   "net_pnl": -76780.7805,
+   "gross_pnl": -48540.0,
+   "slip_cost": 15180.0,
+   "fee_cost": 13060.7805,
+   "n_trades": 506,
+   "win_rate": 0.5335968379,
+   "max_drawdown": -88731.318,
+   "sharpe_fee0": -1.2758862288,
+   "net_pnl_fee0": -63720.0,
+   "sharpe_zerocost_k": -0.9723460819,
+   "net_pnl_zerocost_k": -48540.0,
+   "retention_vs_B0": null,
+   "retention_zerocost_vs_B0": null,
+   "note": "achievable (open of bar t+k)"
+  },
+  {
+   "k": 8,
+   "sharpe_net": -2.1793182294,
+   "net_pnl": -99984.084,
+   "gross_pnl": -72360.0,
+   "slip_cost": 14850.0,
+   "fee_cost": 12774.084,
+   "n_trades": 495,
+   "win_rate": 0.4949494949,
+   "max_drawdown": -122291.95575,
+   "sharpe_fee0": -1.9033580477,
+   "net_pnl_fee0": -87210.0,
+   "sharpe_zerocost_k": -1.5809365496,
+   "net_pnl_zerocost_k": -72360.0,
+   "retention_vs_B0": null,
+   "retention_zerocost_vs_B0": null,
+   "note": "achievable (open of bar t+k)"
+  },
+  {
+   "k": 10,
+   "sharpe_net": -1.3727002333,
+   "net_pnl": -62527.2705,
+   "gross_pnl": -35400.0,
+   "slip_cost": 14580.0,
+   "fee_cost": 12547.2705,
+   "n_trades": 486,
+   "win_rate": 0.4794238683,
+   "max_drawdown": -90273.747,
+   "sharpe_fee0": -1.0982289656,
+   "net_pnl_fee0": -49980.0,
+   "sharpe_zerocost_k": -0.7784525179,
+   "net_pnl_zerocost_k": -35400.0,
+   "retention_vs_B0": null,
+   "retention_zerocost_vs_B0": null,
+   "note": "achievable (open of bar t+k)"
+  },
+  {
+   "k": 12,
+   "sharpe_net": -1.5066543158,
+   "net_pnl": -83413.224,
+   "gross_pnl": -56910.0,
+   "slip_cost": 14250.0,
+   "fee_cost": 12253.224,
+   "n_trades": 475,
+   "win_rate": 0.5115789474,
+   "max_drawdown": -120967.02975,
+   "sharpe_fee0": -1.2862179798,
+   "net_pnl_fee0": -71160.0,
+   "sharpe_zerocost_k": -1.0289586471,
+   "net_pnl_zerocost_k": -56910.0,
+   "retention_vs_B0": null,
+   "retention_zerocost_vs_B0": null,
+   "note": "achievable (open of bar t+k)"
+  }
+ ],
+ "comparison": {
+  "IM": {
+   "B0_sharpe_k0_zerocost": 0.7054082027969119,
+   "sharpe_k1_frozen_cost": -0.2932135170977776,
+   "value_retention_vs_B0": -0.4156650233654771,
+   "zerocost_retention_by_k": {
+    "0": 1.0,
+    "1": 0.8481,
+    "2": 0.1669,
+    "3": -0.128,
+    "4": 0.4901,
+    "5": 0.2646,
+    "6": 0.4412,
+    "8": 0.7632,
+    "10": 1.0567,
+    "12": 1.7116
+   },
+   "half_life_k_zerocost": null,
+   "latency_shape_note": "zero-cost gross Sharpe vs k is NON-monotonic (recovers at k>=4, e.g. k=8 retains ~76% of B0), so a single half-life is not a valid summary; see latency_curve_im.csv",
+   "gross_per_trade_cny": 318.5074626865761,
+   "cost_per_trade_cny": 473.4152471641791
+  },
+  "AG": {
+   "B0_sharpe_k0_zerocost": -1.8180442412370073,
+   "sharpe_k1_baseline_cost": -2.314872371932776,
+   "net_pnl_k1_baseline_cost": -119934.5625,
+   "n_trades_k1": 526,
+   "value_retention_vs_B0": null,
+   "zerocost_retention_by_k": {
+    "0": null,
+    "1": null,
+    "2": null,
+    "3": null,
+    "4": null,
+    "5": null,
+    "6": null,
+    "8": null,
+    "10": null,
+    "12": null
+   },
+   "half_life_k_zerocost": null,
+   "gross_per_trade_cny": -172.0722433460076,
+   "cost_per_trade_cny": 55.94023288973384,
+   "cost_model": {
+    "slip_ticks_per_side": 1.0,
+    "round_trip_ticks": 2.0,
+    "fee_rate_per_side": 5e-05,
+    "source": "AG成本校准研究 README §4-5 (2 tick baseline = 30 CNY/lot + 万0.5 fee scenario)"
+   }
+  }
+ },
+ "ag_gross_edge_diagnostic": {
+  "IS": {
+   "window": [
+    "20220801",
+    "20250930"
+   ],
+   "n_trades": 1821,
+   "gross_pnl": -11685.0,
+   "gross_per_trade": -6.416803953871499,
+   "gross_by_dir": {
+    "-1": {
+     "sum": -2235.0,
+     "size": 924,
+     "mean": -2.4188311688
+    },
+    "1": {
+     "sum": -9450.0,
+     "size": 897,
+     "mean": -10.5351170569
+    }
+   },
+   "crosses_0230_0901_pause": {
+    "False": {
+     "sum": 1605.0,
+     "size": 1725,
+     "mean": 0.9304347826086956
+    },
+    "True": {
+     "sum": -13290.0,
+     "size": 96,
+     "mean": -138.4375
+    }
+   },
+   "note": "zero-cost, k=1: shows the gross edge before any latency/cost; 'crosses_0230_0901_pause' splits trades whose holding period spans the 02:30->09:01 daily break"
+  },
+  "OOS": {
+   "window": [
+    "20251023",
+    "20260930"
+   ],
+   "n_trades": 526,
+   "gross_pnl": -90510.0,
+   "gross_per_trade": -172.0722433460076,
+   "gross_by_dir": {
+    "-1": {
+     "sum": -64470.0,
+     "size": 251,
+     "mean": -256.8525896414
+    },
+    "1": {
+     "sum": -26040.0,
+     "size": 275,
+     "mean": -94.6909090909
+    }
+   },
+   "crosses_0230_0901_pause": {
+    "False": {
+     "sum": -127050.0,
+     "size": 484,
+     "mean": -262.5
+    },
+    "True": {
+     "sum": 36540.0,
+     "size": 42,
+     "mean": 870.0
+    }
+   },
+   "note": "zero-cost, k=1: shows the gross edge before any latency/cost; 'crosses_0230_0901_pause' splits trades whose holding period spans the 02:30->09:01 daily break"
+  }
+ },
+ "retention_definition_note": "value retention = net Sharpe / B0 Sharpe. For AG the B0 (k=0, zero cost) Sharpe is negative, i.e. there is no positive value to retain, so the ratio is reported as n/a instead of a meaningless negative percentage.",
+ "ag_trading_note": "AG bars include the night session 21:01-02:30 mapped into the next trading_date; the 14:30 entry guard and 15:00 force-flat stay on the same trading_date, so night positions are held into the day session of that trading_date."
+}

@@ -1,0 +1,120 @@
+{
+ "n_tests": 10,
+ "n_pass": 10,
+ "n_fail": 0,
+ "results": [
+  {
+   "test": "T1 no look-ahead (perturb bars > idx 40): z/tstat/entries unchanged for idx<= 40",
+   "pass": true,
+   "detail": {
+    "z_equal": true,
+    "tstat_equal": true,
+    "entries_equal": true
+   }
+  },
+  {
+   "test": "T1 no look-ahead (perturb bars > idx 120): z/tstat/entries unchanged for idx<= 120",
+   "pass": true,
+   "detail": {
+    "z_equal": true,
+    "tstat_equal": true,
+    "entries_equal": true
+   }
+  },
+  {
+   "test": "T1 no look-ahead (perturb bars > idx 200): z/tstat/entries unchanged for idx<= 200",
+   "pass": true,
+   "detail": {
+    "z_equal": true,
+    "tstat_equal": true,
+    "entries_equal": true
+   }
+  },
+  {
+   "test": "T2 VWAP/sigma/z reset per trading_date (day-2 state identical alone vs concatenated)",
+   "pass": true,
+   "detail": {
+    "first_valid_z_index_in_day": 58,
+    "expected_vwap_first_valid_index": 29,
+    "note": "vwap first valid at bar 29; z first valid at bar 58 (dev needs vwap, sigma needs dev)"
+   }
+  },
+  {
+   "test": "T3 no entry after 14:30 (all entry fills at or before 14:30)",
+   "pass": true,
+   "detail": {
+    "n_trades": 4,
+    "max_entry_time": "13:11:00"
+   }
+  },
+  {
+   "test": "T4 signal on the last bar never fills (k=1 and k=0)",
+   "pass": true,
+   "detail": {
+    "k1_trades": 0,
+    "k0_trades": 0
+   }
+  },
+  {
+   "test": "T5 latency fill price = open of bar t+k (k>0) / close of bar t (k=0)",
+   "pass": true,
+   "detail": {
+    "0": {
+     "expected_raw": 6995.24593724572,
+     "actual_raw": 6995.24593724572
+    },
+    "1": {
+     "expected_raw": 6995.24593724572,
+     "actual_raw": 6995.24593724572
+    },
+    "2": {
+     "expected_raw": 6994.975672345317,
+     "actual_raw": 6994.975672345317
+    },
+    "3": {
+     "expected_raw": 6995.056927789473,
+     "actual_raw": 6995.056927789473
+    },
+    "5": {
+     "expected_raw": 6994.922512123348,
+     "actual_raw": 6994.922512123348
+    }
+   }
+  },
+  {
+   "test": "T6 slippage is adverse on both legs (long: buy higher / sell lower; short mirrored)",
+   "pass": true,
+   "detail": {
+    "long_entry": true,
+    "long_exit": true,
+    "short_entry": true,
+    "short_exit": true,
+    "fee_positive": true,
+    "net_lt_gross": true,
+    "n_long": 2,
+    "n_short": 2
+   }
+  },
+  {
+   "test": "T7 forced intraday flat at the last bar close (no overnight carry)",
+   "pass": true,
+   "detail": {
+    "n_trades": 4,
+    "n_forced": 1,
+    "all_exits_same_day": true,
+    "forced_price_matches_last_close": true,
+    "forced_on_last_bar": true,
+    "n_exits_before_1500": 4
+   }
+  },
+  {
+   "test": "T8 real IM 2024 smoke test: trades generated, one open position at a time, exits intraday",
+   "pass": true,
+   "detail": {
+    "n_trades": 399,
+    "avg_hold_bars": 15.43,
+    "share_forced": 0.02
+   }
+  }
+ ]
+}

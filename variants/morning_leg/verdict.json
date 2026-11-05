@@ -1,0 +1,89 @@
+{
+ "generated_by": "scripts/step15_morning_leg.py",
+ "subject": "morning-leg slice (entry fill clock <= 11:59:59) of the frozen OOS trade set",
+ "why": "the slice is the only net-positive group in the frozen study; without a decision rule 'needs forward validation' cannot be falsified",
+ "gates_frozen_before_evaluation": {
+  "G1_two_fee_rungs": "net Sharpe > 0 at both 万2.3 (frozen) and 万分之3.45 (CFFEX quoted)",
+  "G2_confidence_bound": "daily-PnL bootstrap 95% CI lower bound > 0 (10,000 resamples, seed fixed)",
+  "G3_concentration": "after dropping the 3 largest trades: net PnL > 0 and Sharpe > 0",
+  "G4_half_sample": "net Sharpe > 0 in both halves of the OOS window"
+ },
+ "rule": "all four gates must pass; any FAIL => rejected",
+ "fee_rungs": {
+  "frozen_initial": 0.00023,
+  "cffex_quoted": 0.000345
+ },
+ "trade_set": {
+  "source": "oos_trades.csv (frozen, not re-selected)",
+  "n_all": 134,
+  "n_morning": 50,
+  "cutoff": "11:59:59"
+ },
+ "gates": [
+  {
+   "gate": "G1_two_fee_rungs",
+   "criterion": "net Sharpe > 0 at both 万2.3 (frozen) and 万分之3.45 (CFFEX quoted)",
+   "pass": true,
+   "evidence": {
+    "sharpe_wan2_3": 1.6365261240649405,
+    "sharpe_wan3_45": 1.4327580072441708
+   }
+  },
+  {
+   "gate": "G2_confidence_bound",
+   "criterion": "daily-PnL bootstrap 95% CI lower bound > 0 (10,000 resamples, seed fixed)",
+   "pass": false,
+   "evidence": {
+    "ci95": [
+     -0.3978398380280325,
+     3.3906109024309847
+    ],
+    "resamples": 10000,
+    "seed": 20261104
+   }
+  },
+  {
+   "gate": "G3_concentration",
+   "criterion": "after dropping the 3 largest trades: net PnL > 0 and Sharpe > 0",
+   "pass": true,
+   "evidence": {
+    "dropped_trades": 3,
+    "net_pnl_kept": 10593.117800000258,
+    "sharpe_kept": 0.3911487355566209,
+    "net_pnl_all": 70385.94600000026
+   }
+  },
+  {
+   "gate": "G4_half_sample",
+   "criterion": "net Sharpe > 0 in both halves of the OOS window",
+   "pass": false,
+   "evidence": {
+    "halves": [
+     {
+      "window": "first_half",
+      "n_days": 115,
+      "n_trades": 24,
+      "net_pnl": 83327.15488,
+      "sharpe": 3.416112911436598
+     },
+     {
+      "window": "second_half",
+      "n_days": 116,
+      "n_trades": 26,
+      "net_pnl": -12941.208879999747,
+      "sharpe": -0.730240271037648
+     }
+    ]
+   }
+  }
+ ],
+ "n_pass": 2,
+ "n_gates": 4,
+ "failed_gates": [
+  "G2_confidence_bound",
+  "G4_half_sample"
+ ],
+ "verdict": "rejected",
+ "statement": "Four gates were frozen before evaluation and the slice passed 2/4. It does NOT clear the bar: the positive point estimate is not separable from noise (G2) and does not persist across the OOS halves (G4). The correct reading is a rejected hypothesis, not a candidate strategy.",
+ "frozen_evidence_untouched": true
+}

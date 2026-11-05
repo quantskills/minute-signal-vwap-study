@@ -1,0 +1,35 @@
+复审任务：请继续审核「LSY04-Q3-分钟信号延迟成本」——验证你上一轮「有条件通过」的 5 项验收条件是否已全部落实，并给出终审判定。
+
+0. 你的角色与纪律（同上轮，不变）
+独立第三方审核人，只读被审目录。数字说话，每个判断附实测值。不得运行 scripts/step4_is.py 与 scripts/step5_oos.py（保护 OOS 单次通过完整性——如需复现请只在沙箱副本中运行，并与你 review/_snapshot_before.json 中的原文件哈希比对）。不得改动 review/ 下你上一轮的审核产物。本轮全部产出写入 LSY04-Q3-分钟信号延迟成本/review/，文件名：复审报告.md 与 复审_复算.json（与上轮文件并存，不覆盖）。
+
+1. 被审变化（修订自述，请逐条验真伪）
+修订由你的上轮审核触发，修订记录在 报告.md 附录 C。声称的修复与证据如下：
+
+#	声称的修复	核验位置（预期值）
+R1	延迟曲线扩展 k=0..12，删除"半衰期"摘要，§8.1/§9/附录 B 改述为非单调	latency_curve_im.csv（k=0,1,2,3,4,5,6,8,10,12）；报告.md grep "半衰期"仅剩"已删除"语境；key_numbers.json headline.latency_half_life_bars_zerocost = null + latency_shape_note
+R2	不确定性量化：净/毛/B0/B1 夏普与四个保留率的 bootstrap 10,000 次 95%CI；报告 §8.3/§11.2/§11.4 标注"点估计、区间跨 0"	uncertainty_im.json（net t≈−0.281、gross t≈0.573；CI 全跨 0）；报告.md §11.4 不再出现"有方向性价值"的正面表述
+R3	JSON 严格合法：NaN→null	13 个 *.json 全部通过 json.loads(parse_constant=raise)；ag_robustness.json 无裸 NaN
+R4	B1 四数改计算值（去硬编码）	scripts/step6_sensitivity.py 的 b1_scenario；step9_key_numbers.py 第 136-146 行改为引用 sens/oos；计算值 0.156634 / 11,124.78 / 0.222048 / 235.487（与你上轮独立复算一致）
+R5	下午腿建议加"事后子集、需前瞻验证"+ 两半段数字	报告.md §11.1；uncertainty_im.json morning_afternoon_half_stability（下午腿两半段 −3.16/−0.23 均负、上午腿 +3.42/−0.73 不稳定）
+R6	其余 findings：F-03 多重比较段（§6.1）、F-07 门槛来历（README §6 + §6.1）、F-08 表述限定（§11.1）、F-09 名义额口径注（§8.2）、F-10 产物清单（§0）、F-11 缓存说明（附录 A）、F-12 单测标签（step3_tests.py，重跑 10/10）	逐项 grep/读文件
+R7	修订未触碰冻结证据	run_manifest.json、frozen_bars_im/ag.parquet、oos_summary.json、oos_trades.csv 的 SHA-256 与你 review/_snapshot_before.json 中记录值一致；延迟曲线 k=0..5 数值与你上轮核验值逐位一致（≤1e-12）
+
+2. 请执行的核验动作（至少这 6 项）
+a) k=0..5 数值不变性：读 latency_curve_im.csv 前 6 行，与你上轮 F4 的逐点对齐值（差 <1e-16）再比一次；确认 k=4/6/8 的零成本毛夏普 = 0.3457 / 0.3112 / 0.5383。
+b) 不确定性复算：用 oos_daily_pnl.csv 独立重算净夏普 t 统计（annualized/√252×√231），并与 uncertainty_im.json 的 t_stat_daily_mean 比对；对 uncertainty_im.json 的 CI 用你自己的重采样（任意种子）重算一次，确认 CI 跨 0 的结论不依赖种子。
+c) 严格 JSON：对 13 个 JSON 全部跑 parse_constant 校验（你上轮 J1 的复现）。
+d) B1 计算值溯源：读 step6_sensitivity.py 的 b1_scenario 生成代码与 step9 的引用，确认不含硬编码字面量；若在沙箱重跑 step6（允许，不影响冻结证据），比对 b1_scenario 与你上轮 I5 的复算值。
+e) 冻结证据：对 run_manifest.json / frozen_bars_*.parquet / oos_summary.json / oos_trades.csv 重新计算 SHA-256，与你 review/_snapshot_before.json 记录比对。
+f) 修订范围：核对选题包目录（除 review/ 外）中本轮新增/修改文件的 mtime 与清单——本轮声称只改了两个 .md（平台会话）、四个脚本 + 重跑产物（本地），其余（含 oos_*.csv、is_grid.csv、failure_regimes.*、proxy_*、ofi_evidence.json、audit_*.json、dataset_manifest.json、step0_repull_check.json、cost_curve_im.csv、frozen_*.parquet、data/）应未被本轮触碰。若发现额外改动，请指出并判断是否影响结论。
+
+3. 终审判定要求
+复审报告.md 结构：
+## 一、终审结论（三选一：通过 / 仍有条件通过（列条件）/ 需修改；并明确回答：上轮 5 项验收条件是否全部满足、是否同意从「有条件通过」升级为「通过」）
+## 二、R1–R7 逐行核验表（通过/部分通过/不通过 + 实测值 + 证据位置）
+## 三、新发现的问题（若有；按 S1/S2/S3 分级，附证据）
+## 四、对你上轮 12 条 findings 的闭环确认表（F-01..F-12：已闭环/未闭环/不适用 + 一句依据）
+## 五、V 值终审建议（0.60/0.80/1.00，附直接理由：相对冻结基线改变了什么决策、作用多大、适用边界；若维持 0.80 请说明差距在哪）
+复审_复算.json：机器可读的逐项检查结果（expected/observed/evidence）。
+
+只读纪律重申：本轮除 review/ 外不得修改任何文件；不要为验证而重跑 step4/step5；不要调用任何下单类命令；不要打印任何凭据内容。

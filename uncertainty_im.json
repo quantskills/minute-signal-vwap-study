@@ -1,0 +1,153 @@
+{
+ "method": {
+  "bootstrap_resamples": 10000,
+  "seed": 20261026,
+  "resample_unit": "daily net PnL, iid with replacement",
+  "sharpe_definition": "mean/std of daily PnL x sqrt(252), zero-PnL days included",
+  "t_stat_definition": "annualized Sharpe / sqrt(252) * sqrt(n_days); t-stat of the daily mean",
+  "oos_window": [
+   "20251023",
+   "20260930"
+  ],
+  "n_days": 231
+ },
+ "sharpe_ci": {
+  "net_published_cost_k1": {
+   "sharpe": -0.2932135170977773,
+   "t_stat_daily_mean": -0.28073056962998855,
+   "ci95": [
+    -2.332151548136712,
+    1.7934616065494078
+   ],
+   "crosses_zero": true
+  },
+  "gross_k1_zerocost": {
+   "sharpe": 0.5982242860505651,
+   "t_stat_daily_mean": 0.5727561479829928,
+   "ci95": [
+    -1.44025989549934,
+    2.64888418556673
+   ],
+   "crosses_zero": true
+  },
+  "B0_k0_zerocost": {
+   "sharpe": 0.705408202796913,
+   "t_stat_daily_mean": 0.6753769353914447,
+   "ci95": [
+    -1.3184676058185647,
+    2.8523921554680287
+   ],
+   "crosses_zero": true
+  },
+  "B1_1tick_0.5bp_both_legs": {
+   "sharpe": 0.15663437520362516,
+   "t_stat_daily_mean": 0.14996599682642792,
+   "ci95": [
+    -1.8404601493514403,
+    2.263410600392473
+   ],
+   "crosses_zero": true
+  },
+  "slip_only_zerofee": {
+   "sharpe": 0.44869456813735226,
+   "t_stat_daily_mean": 0.42959234263772433,
+   "ci95": [
+    -1.589721985152382,
+    2.526293822951011
+   ],
+   "crosses_zero": true
+  }
+ },
+ "retention_ratio_ci": {
+  "latency_only": {
+   "point_estimate": 0.8480540539203141,
+   "ci95": [
+    -0.8768672666042227,
+    0.9849458536674561
+   ],
+   "crosses_zero": true
+  },
+  "slippage_only": {
+   "point_estimate": 0.6360778998008497,
+   "ci95": [
+    -3.4622912521560596,
+    0.9200069494034301
+   ],
+   "crosses_zero": true
+  },
+  "B1_vs_B0": {
+   "point_estimate": 0.22204785056734053,
+   "ci95": [
+    -8.616514315573726,
+    0.8179602787195747
+   ],
+   "crosses_zero": true
+  },
+  "published_vs_B0": {
+   "point_estimate": -0.41566502336547606,
+   "ci95": [
+    -14.816054166132508,
+    0.6599089832564125
+   ],
+   "crosses_zero": true
+  }
+ },
+ "morning_afternoon_half_stability": [
+  {
+   "window": "oos_half_1",
+   "leg": "afternoon",
+   "n_days": 115,
+   "n_trades": 49,
+   "sharpe": -3.156020393473,
+   "net_pnl": -84540.75027999905
+  },
+  {
+   "window": "oos_half_1",
+   "leg": "morning",
+   "n_days": 115,
+   "n_trades": 24,
+   "sharpe": 3.4161129114365965,
+   "net_pnl": 83327.15487999999
+  },
+  {
+   "window": "oos_half_2",
+   "leg": "afternoon",
+   "n_days": 116,
+   "n_trades": 35,
+   "sharpe": -0.23125905679394318,
+   "net_pnl": -6602.8388399999985
+  },
+  {
+   "window": "oos_half_2",
+   "leg": "morning",
+   "n_days": 116,
+   "n_trades": 26,
+   "sharpe": -0.7302402710376481,
+   "net_pnl": -12941.208879999747
+  },
+  {
+   "note": "entry_bar_time < 12:00 = morning leg; >= 13:01 = afternoon leg (14:30 guard stops later entries); each half uses its own trading days as the Sharpe calendar, zero-PnL days included; n_trades per cell is small"
+  }
+ ],
+ "latency_k_ci_pointer": {
+  "source_file": "latency_curve_im.csv",
+  "source_script": "scripts/step6_sensitivity.py",
+  "n_k": 10,
+  "k_values": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   8,
+   10,
+   12
+  ],
+  "net_ci_all_cross_zero": true,
+  "gross_ci_all_cross_zero": true,
+  "note": "Per-k 95% bootstrap CIs (10,000 resamples, seed 20261026+k) are stored point-by-point in latency_curve_im.csv (net_ci_lo/hi, gross_ci_lo/hi); this pointer records coverage only and deliberately does not duplicate the numbers."
+ },
+ "note": "All Sharpe ratios and retention ratios are POINT ESTIMATES; the 95% bootstrap intervals of the Sharpe ratios cross 0 (net t=-0.28, gross k=1 zero-cost t=0.57), so they cannot support a 'how much value latency vs slippage vs fee each took' decomposition. The cost arithmetic (cost/edge = 1.49; break-even fee <= 万1.30 at 1 tick slippage) is an identity that does not depend on significance and remains the robust pillar of the negative conclusion."
+}

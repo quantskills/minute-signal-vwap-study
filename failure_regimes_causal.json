@@ -1,0 +1,226 @@
+{
+ "generated_by": "scripts/step12_regime_causality.py",
+ "method": {
+  "why": "v4 bins days by variables that use today's close; the strategy decides between 09:31 and 14:30, so those bins cannot be used as live filters",
+  "thresholds": "each substitute's own IS quantiles (33/67 for trend ratio, 1/3-2/3 for vol), never transplanted across variables",
+  "sharpe_convention": "bucket's own trading days as calendar, zero-PnL days included, mean/std(ddof=1)*sqrt(252) - same as step8_regimes_proxy",
+  "trade_ledger": "oos_trades.csv (the single frozen OOS pass), not re-simulated",
+  "frozen_evidence_untouched": true
+ },
+ "thresholds_frozen_from_IS": {
+  "r_t": {
+   "lo": 0.23594613670227488,
+   "hi": 0.6066972501023331
+  },
+  "r_prev": {
+   "lo": 0.23559637047975984,
+   "hi": 0.606990242050825
+  },
+  "r_1130": {
+   "lo": 0.21244345495612174,
+   "hi": 0.46437968687385306
+  },
+  "vol20": {
+   "lo": 0.010356515648037119,
+   "hi": 0.01601673397619777
+  },
+  "vol20_prev": {
+   "lo": 0.010354289223470469,
+   "hi": 0.01599898113964594
+  }
+ },
+ "buckets": [
+  {
+   "variable": "r_t",
+   "bucket": "range",
+   "threshold": "0.235946 / 0.606697",
+   "n_days": 79,
+   "n_trades": 49,
+   "net_pnl": 53397.28076000051,
+   "sharpe": 3.673956863798259,
+   "hit_day_rate": 0.316455696202532,
+   "avg_daily_pnl": 675.9149463291204
+  },
+  {
+   "variable": "r_t",
+   "bucket": "neutral",
+   "threshold": "0.235946 / 0.606697",
+   "n_days": 85,
+   "n_trades": 49,
+   "net_pnl": -57639.51387999982,
+   "sharpe": -2.413110553198989,
+   "hit_day_rate": 0.176470588235294,
+   "avg_daily_pnl": -678.1119279999979
+  },
+  {
+   "variable": "r_t",
+   "bucket": "trend",
+   "threshold": "0.235946 / 0.606697",
+   "n_days": 67,
+   "n_trades": 36,
+   "net_pnl": -16515.409999999487,
+   "sharpe": -0.57757309313386,
+   "hit_day_rate": 0.164179104477612,
+   "avg_daily_pnl": -246.49865671641024
+  },
+  {
+   "variable": "r_prev",
+   "bucket": "range",
+   "threshold": "0.235596 / 0.606990",
+   "n_days": 80,
+   "n_trades": 42,
+   "net_pnl": -13630.301839998909,
+   "sharpe": -0.823891672035308,
+   "hit_day_rate": 0.2125,
+   "avg_daily_pnl": -170.37877299998635
+  },
+  {
+   "variable": "r_prev",
+   "bucket": "neutral",
+   "threshold": "0.235596 / 0.606990",
+   "n_days": 84,
+   "n_trades": 61,
+   "net_pnl": 15149.170919999095,
+   "sharpe": 0.501281700937934,
+   "hit_day_rate": 0.261904761904762,
+   "avg_daily_pnl": 180.34727285713208
+  },
+  {
+   "variable": "r_prev",
+   "bucket": "trend",
+   "threshold": "0.235596 / 0.606990",
+   "n_days": 67,
+   "n_trades": 31,
+   "net_pnl": -22276.512199998982,
+   "sharpe": -0.990399213399798,
+   "hit_day_rate": 0.17910447761194,
+   "avg_daily_pnl": -332.4852567164028
+  },
+  {
+   "variable": "r_1130",
+   "bucket": "range",
+   "threshold": "0.212443 / 0.464380",
+   "n_days": 84,
+   "n_trades": 47,
+   "net_pnl": -5975.346279999666,
+   "sharpe": -0.249827199942955,
+   "hit_day_rate": 0.226190476190476,
+   "avg_daily_pnl": -71.1350747619007
+  },
+  {
+   "variable": "r_1130",
+   "bucket": "neutral",
+   "threshold": "0.212443 / 0.464380",
+   "n_days": 57,
+   "n_trades": 44,
+   "net_pnl": 23562.08304000066,
+   "sharpe": 1.106090092438266,
+   "hit_day_rate": 0.31578947368421,
+   "avg_daily_pnl": 413.3698778947483
+  },
+  {
+   "variable": "r_1130",
+   "bucket": "trend",
+   "threshold": "0.212443 / 0.464380",
+   "n_days": 90,
+   "n_trades": 43,
+   "net_pnl": -38344.37987999978,
+   "sharpe": -1.524237786349177,
+   "hit_day_rate": 0.155555555555556,
+   "avg_daily_pnl": -426.0486653333309
+  },
+  {
+   "variable": "vol20",
+   "bucket": "low",
+   "threshold": "0.010357 / 0.016017",
+   "n_days": 6,
+   "n_trades": 7,
+   "net_pnl": 7124.540639999854,
+   "sharpe": 8.143499613777122,
+   "hit_day_rate": 0.333333333333333,
+   "avg_daily_pnl": 1187.4234399999757
+  },
+  {
+   "variable": "vol20",
+   "bucket": "mid",
+   "threshold": "0.010357 / 0.016017",
+   "n_days": 125,
+   "n_trades": 83,
+   "net_pnl": 13064.867960000895,
+   "sharpe": 0.351231650066999,
+   "hit_day_rate": 0.272,
+   "avg_daily_pnl": 104.51894368000724
+  },
+  {
+   "variable": "vol20",
+   "bucket": "high",
+   "threshold": "0.010357 / 0.016017",
+   "n_days": 100,
+   "n_trades": 44,
+   "net_pnl": -40947.05171999956,
+   "sharpe": -1.262323509087481,
+   "hit_day_rate": 0.15,
+   "avg_daily_pnl": -409.47051719999564
+  },
+  {
+   "variable": "vol20_prev",
+   "bucket": "low",
+   "threshold": "0.010354 / 0.015999",
+   "n_days": 6,
+   "n_trades": 6,
+   "net_pnl": 5365.066079999927,
+   "sharpe": 6.068523964757199,
+   "hit_day_rate": 0.166666666666667,
+   "avg_daily_pnl": 894.1776799999878
+  },
+  {
+   "variable": "vol20_prev",
+   "bucket": "mid",
+   "threshold": "0.010354 / 0.015999",
+   "n_days": 126,
+   "n_trades": 85,
+   "net_pnl": 16279.792880000878,
+   "sharpe": 0.4351975599822,
+   "hit_day_rate": 0.285714285714286,
+   "avg_daily_pnl": 129.2047053968323
+  },
+  {
+   "variable": "vol20_prev",
+   "bucket": "high",
+   "threshold": "0.010354 / 0.015999",
+   "n_days": 99,
+   "n_trades": 43,
+   "net_pnl": -42402.5020799996,
+   "sharpe": -1.315821411172341,
+   "hit_day_rate": 0.141414141414141,
+   "avg_daily_pnl": -428.30810181817776
+  }
+ ],
+ "verdict": {
+  "r_t_is_ex_post": {
+   "statement": "r_t uses today's close; unknowable at a 09:31-14:30 entry",
+   "ex_post_range_sharpe": 3.673956863798259,
+   "causal_r_prev_range_sharpe": -0.8238916720353077,
+   "causal_r_1130_range_sharpe": -0.24982719994295546,
+   "survives": false,
+   "note": "the headline 'range day +3.67' does not reproduce under either causal substitute; it must be read as a diagnostic split, not a live filter"
+  },
+  "vol20_is_ex_post": {
+   "statement": "vol20 includes today's return; the day is only partly classified at entry",
+   "ex_post_high_sharpe": -1.262323509087481,
+   "causal_vol20_prev_high_sharpe": -1.3158214111723414,
+   "survives": true,
+   "note": "20d realized vol moves slowly, so the high-vol leg stays negative after shifting the return series one day; this condition is the most durable one"
+  },
+  "morning_afternoon_leg": {
+   "statement": "entry clock is fully observable, so this split needs no substitute",
+   "note": "still an ex-post subset split on the same OOS (84 vs 50 trades, two halves -3.16/-0.23 vs +3.42/-0.73) and remains hypothesis-generating only"
+  }
+ },
+ "reproduction_check": {
+  "r_t_range_net_pnl": 3.673956863798259,
+  "note": "the r_t rows must equal failure_regimes.csv / 报告 §10.1",
+  "problems": [],
+  "ok": true
+ }
+}

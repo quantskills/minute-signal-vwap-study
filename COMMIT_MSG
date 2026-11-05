@@ -1,0 +1,17 @@
+LSY04-Q3: minute intraday signal — value retention after latency and cost
+
+Study: VWAP deviation mean reversion on IM (CSI1000 index futures, CFFEX)
+Key result: no executable intraday signal at published cost levels
+  - 4 hypothesis families + 1 contract variant + 1 slice, all rejected
+  - Cost boundary: close-today fee must be <= 万1.30 (1 tick/side slippage)
+  - Regime boundary: only "20-day high volatility" survives causal testing
+
+v6 additions (search + validation):
+  - 288-trial IM grid across 3 timeframes x thresholds x exit rules
+  - 246-trial cross-instrument search (SN/NI/AG/CU/AU x 1m/5m/15m)
+  - OOS gross scan (120 configs, cost=0)
+  - Morning-leg 4-gate pre-registered test: 2/4 -> rejected
+  - AG 5m candidate found via cross-instrument migration: +66,949 CNY, Sharpe +1.66
+    BUT: IS is negative, top-5 trades = 88% of total. Not deployable without forward data.
+
+referenceLinks: skill-minuteflow-alpha, skill-microstructure-vwap-deviation, skill-intraday-data-quality-auditor

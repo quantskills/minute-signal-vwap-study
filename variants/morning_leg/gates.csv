@@ -1,0 +1,5 @@
+﻿gate,pass,evidence
+G1_two_fee_rungs,True,"{""sharpe_wan2_3"": 1.6365261240649405, ""sharpe_wan3_45"": 1.4327580072441708}"
+G2_confidence_bound,False,"{""ci95"": [-0.3978398380280325, 3.3906109024309847], ""resamples"": 10000, ""seed"": 20261104}"
+G3_concentration,True,"{""dropped_trades"": 3, ""net_pnl_kept"": 10593.117800000258, ""sharpe_kept"": 0.3911487355566209, ""net_pnl_all"": 70385.94600000026}"
+G4_half_sample,False,"{""halves"": [{""window"": ""first_half"", ""n_days"": 115, ""n_trades"": 24, ""net_pnl"": 83327.15488, ""sharpe"": 3.416112911436598}, {""window"": ""second_half"", ""n_days"": 116, ""n_trades"": 26, ""net_pnl"": -12941.208879999747, ""sharpe"": -0.730240271037648}]}"

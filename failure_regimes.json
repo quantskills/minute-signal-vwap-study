@@ -1,0 +1,177 @@
+{
+ "oos_window": [
+  "20251023",
+  "20260930"
+ ],
+ "thresholds_frozen_from_IS": {
+  "trend_ratio_p67": 0.6066972501023331,
+  "trend_ratio_p33": 0.23594613670227488,
+  "vol20_tercile_edges": [
+   0.010356515648037119,
+   0.01601673397619777
+  ],
+  "definition": "r_t=|close-open|/mean(|high-low| over previous 20 days); vol20=20d std of daily close-to-close returns"
+ },
+ "regimes": [
+  {
+   "regime": "ALL_OOS",
+   "threshold": "",
+   "n_days": 231,
+   "n_trades": 134,
+   "net_pnl": -20757.6431199988,
+   "sharpe": -0.2932135171,
+   "hit_day_rate": 0.2207792208,
+   "avg_daily_pnl": -89.8599269264
+  },
+  {
+   "regime": "trend_regime=neutral",
+   "threshold": "|close-open|/mean20(high-low): trend>=0.607, range<=0.236",
+   "n_days": 85,
+   "n_trades": 49,
+   "net_pnl": -57639.5138799998,
+   "sharpe": -2.4131105532,
+   "hit_day_rate": 0.1764705882,
+   "avg_daily_pnl": -678.111928
+  },
+  {
+   "regime": "trend_regime=range",
+   "threshold": "|close-open|/mean20(high-low): trend>=0.607, range<=0.236",
+   "n_days": 79,
+   "n_trades": 49,
+   "net_pnl": 53397.2807600005,
+   "sharpe": 3.6739568638,
+   "hit_day_rate": 0.3164556962,
+   "avg_daily_pnl": 675.9149463291
+  },
+  {
+   "regime": "trend_regime=trend",
+   "threshold": "|close-open|/mean20(high-low): trend>=0.607, range<=0.236",
+   "n_days": 67,
+   "n_trades": 36,
+   "net_pnl": -16515.4099999995,
+   "sharpe": -0.5775730931,
+   "hit_day_rate": 0.1641791045,
+   "avg_daily_pnl": -246.4986567164
+  },
+  {
+   "regime": "vol20_tercile=high_vol",
+   "threshold": "20d realized vol edges from IS: 0.01036 / 0.01602",
+   "n_days": 100,
+   "n_trades": 44,
+   "net_pnl": -40947.0517199996,
+   "sharpe": -1.2623235091,
+   "hit_day_rate": 0.15,
+   "avg_daily_pnl": -409.4705172
+  },
+  {
+   "regime": "vol20_tercile=low_vol",
+   "threshold": "20d realized vol edges from IS: 0.01036 / 0.01602",
+   "n_days": 6,
+   "n_trades": 7,
+   "net_pnl": 7124.5406399999,
+   "sharpe": 8.1434996138,
+   "hit_day_rate": 0.3333333333,
+   "avg_daily_pnl": 1187.42344
+  },
+  {
+   "regime": "vol20_tercile=mid_vol",
+   "threshold": "20d realized vol edges from IS: 0.01036 / 0.01602",
+   "n_days": 125,
+   "n_trades": 83,
+   "net_pnl": 13064.8679600009,
+   "sharpe": 0.3512316501,
+   "hit_day_rate": 0.272,
+   "avg_daily_pnl": 104.51894368
+  },
+  {
+   "regime": "morning_entry(09:31-11:59)",
+   "threshold": "entry fill clock",
+   "n_days": 231,
+   "n_trades": 50,
+   "net_pnl": 70385.9460000003,
+   "sharpe": 1.6365261241,
+   "hit_day_rate": 0.1298701299,
+   "avg_daily_pnl": 304.7010649351
+  },
+  {
+   "regime": "afternoon_entry(13:01-14:30)",
+   "threshold": "entry fill clock",
+   "n_days": 231,
+   "n_trades": 84,
+   "net_pnl": -91143.5891199991,
+   "sharpe": -1.6434011976,
+   "hit_day_rate": 0.1428571429,
+   "avg_daily_pnl": -394.5609918615
+  },
+  {
+   "regime": "dominant_switch_day_pm1",
+   "threshold": "roll-over dates in OOS window +/-1 trading day (13 days)",
+   "n_days": 13,
+   "n_trades": 4,
+   "net_pnl": -22654.09196,
+   "sharpe": -4.5262665451,
+   "hit_day_rate": 0.0769230769,
+   "avg_daily_pnl": -1742.6224584615
+  },
+  {
+   "regime": "non_switch_days",
+   "threshold": "all other OOS trading days",
+   "n_days": 218,
+   "n_trades": 130,
+   "net_pnl": 1896.4488400012,
+   "sharpe": 0.0288914743,
+   "hit_day_rate": 0.2293577982,
+   "avg_daily_pnl": 8.6993066055
+  }
+ ],
+ "failure_conditions": [
+  "当 trend_regime=neutral 时 OOS 净夏普 = -2.41（85 个交易日 / 49 笔，净收益 -57,640 元/手），低于 0，应停用/规避该类交易日。",
+  "当 trend_regime=trend 时 OOS 净夏普 = -0.58（67 个交易日 / 36 笔，净收益 -16,515 元/手），低于 0，应停用/规避该类交易日。",
+  "当 vol20_tercile=high_vol 时 OOS 净夏普 = -1.26（100 个交易日 / 44 笔，净收益 -40,947 元/手），低于 0，应停用/规避该类交易日。",
+  "当 afternoon_entry(13:01-14:30) 时 OOS 净夏普 = -1.64（231 个交易日 / 84 笔，净收益 -91,144 元/手），低于 0，应停用/规避该类交易日。",
+  "当 dominant_switch_day_pm1 时 OOS 净夏普 = -4.53（13 个交易日 / 4 笔，净收益 -22,654 元/手），低于 0，应停用/规避该类交易日。"
+ ],
+ "proxy_signal": [
+  {
+   "sample": "IS",
+   "signal": "VWAP deviation (main)",
+   "n_trades": 512,
+   "sharpe_net": -1.1148281667,
+   "net_pnl": -183073.7458399996,
+   "sharpe_gross": 0.0810437555,
+   "gross_pnl": 13360.0000000004,
+   "label_note": "primary signal"
+  },
+  {
+   "sample": "IS",
+   "signal": "minute-volume proxy (flow_imbalance)",
+   "n_trades": 960,
+   "sharpe_net": -1.3671694664,
+   "net_pnl": -292775.8147599965,
+   "sharpe_gross": 0.3597753389,
+   "gross_pnl": 76760.0000000035,
+   "label_note": "分钟成交量代理，非订单流失衡 (NOT order-flow imbalance / OFI)"
+  },
+  {
+   "sample": "OOS",
+   "signal": "VWAP deviation (main)",
+   "n_trades": 134,
+   "sharpe_net": -0.2932135171,
+   "net_pnl": -20757.6431199988,
+   "sharpe_gross": 0.5982242861,
+   "gross_pnl": 42680.0000000012,
+   "label_note": "primary signal"
+  },
+  {
+   "sample": "OOS",
+   "signal": "minute-volume proxy (flow_imbalance)",
+   "n_trades": 0,
+   "sharpe_net": null,
+   "net_pnl": null,
+   "sharpe_gross": null,
+   "gross_pnl": null,
+   "label_note": "SKIPPED: proxy signal was already invalid in IS (sharpe<=0 or trades<200); no OOS pass was run"
+  }
+ ],
+ "proxy_is_valid": false
+}

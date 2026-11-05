@@ -1,0 +1,125 @@
+{
+ "check": "panda_data get_future_min re-pull vs data/IM_1m_202509.parquet",
+ "status": "pass",
+ "gateway": {
+  "method": "get_future_min",
+  "base_url": "http://pandadata.pandaaiquant.com",
+  "per_call_row_cap": 1000,
+  "n_calls": 4,
+  "calls": [
+   {
+    "params": {
+     "symbol": "IM2509.CFE",
+     "start_date": "20250904",
+     "end_date": "20250904",
+     "frequency": "1m",
+     "fields": [
+      "symbol",
+      "datetime",
+      "open",
+      "high",
+      "low",
+      "close",
+      "volume"
+     ]
+    },
+    "row_count": 240,
+    "total_rows": 240,
+    "truncated": false,
+    "payload_sha256": "378b576ebbb96b6570d5d169f0f6f9bcc069f708951f9c2b6ac850da5e5c8308"
+   },
+   {
+    "params": {
+     "end_date": "20250915",
+     "fields": [
+      "symbol",
+      "datetime",
+      "open",
+      "high",
+      "low",
+      "close",
+      "volume"
+     ],
+     "frequency": "1m",
+     "start_date": "20250915",
+     "symbol": "IM2509.CFE"
+    },
+    "row_count": 240,
+    "total_rows": 240,
+    "truncated": false,
+    "payload_sha256": "d31a6545bb75619cd335fc905ad44c1982f646966715d203060866957688a1fc"
+   },
+   {
+    "params": {
+     "end_date": "20250915",
+     "fields": [
+      "symbol",
+      "datetime",
+      "open",
+      "high",
+      "low",
+      "close",
+      "volume"
+     ],
+     "frequency": "1m",
+     "start_date": "20250901",
+     "symbol": "IM2509.CFE",
+     "time_zone": [
+      "14:45",
+      "15:00"
+     ]
+    },
+    "row_count": 176,
+    "total_rows": 176,
+    "truncated": false,
+    "payload_sha256": "9d0ac75e0436c979b8bf003e07b32cd36d71c49c5f5d9f53097f90a57058a7c3"
+   },
+   {
+    "params": {
+     "end_date": "20250930",
+     "fields": [
+      "symbol",
+      "datetime",
+      "open",
+      "high",
+      "low",
+      "close",
+      "volume"
+     ],
+     "frequency": "1m",
+     "start_date": "20250916",
+     "symbol": "IM2512.CFE",
+     "time_zone": [
+      "14:45",
+      "15:00"
+     ]
+    },
+    "row_count": 176,
+    "total_rows": 176,
+    "truncated": false,
+    "payload_sha256": "0e368e4fa5820dc97d1e21110acf5ef4f4b4a015b495a3f24bfb5074e626299b"
+   }
+  ]
+ },
+ "sample": {
+  "trading_month": "2025-09 (22 trading days, 2 contracts: IM2509 dominant 09-01..09-15, IM2512 dominant 09-16..09-30)",
+  "n_pulled_bars": 800,
+  "coverage": "full sessions of 2025-09-04 and 2025-09-15 + 14:45-15:00 window of all 22 trading days (both dominant contracts)",
+  "n_pulled_bars_that_are_dominant": 800,
+  "n_local_dominant_bars_in_month": 5280,
+  "share_of_month_dominant_bars_checked": 0.1515
+ },
+ "comparison": {
+  "matched_rows": 800,
+  "unmatched_rows": 0,
+  "exact_match_rate_per_field": {
+   "open": 1.0,
+   "high": 1.0,
+   "low": 1.0,
+   "close": 1.0,
+   "volume": 1.0
+  },
+  "all_ohclv_equal_rate": 1.0,
+  "worst_examples": []
+ }
+}

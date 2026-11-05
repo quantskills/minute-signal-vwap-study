@@ -1,0 +1,282 @@
+{
+ "generated_by": "scripts/step13_platform_evidence.py",
+ "purpose": "The task requires execution through the platform's real entry point with input/output records. This file is the offline, path-sanitised extract of those records: it can be checked against the platform session store by session id, without shipping the raw logs.",
+ "platform": "QuantStudio (local web host)",
+ "session_store": "<PLATFORM_HOME>/sessions/<workspace-slug>/<session-id>/session.jsonl.zstd",
+ "discovery": "sessions are matched by their first user message, not by id",
+ "how_to_verify": [
+  "1. Open the session id under the platform's session store.",
+  "2. Compare jsonl_bytes and jsonl_sha256 with session.jsonl.zstd in that directory.",
+  "3. Check n_turns_end >= 1 and completed == true for each session.",
+  "4. Compare pipeline_scripts_in_order with the run order in 报告.md 附录 A."
+ ],
+ "sanitisation": {
+  "kept": "session UUIDs (opaque handles; they contain no identity information and are the only key a reviewer can use to look the record up)",
+  "replaced": {
+   "<PLATFORM_HOME>": "平台本机数据目录（会话存储、bootstrap 配置、启动器）",
+   "<PROJECT_ROOT>": "本课题目录",
+   "<QUANTSKILLS_ROOT>": "工作区根目录",
+   "<USER_HOME>": "用户主目录"
+  },
+  "note": "no absolute path, user name or file-system layout survives in this file",
+  "self_check": {
+   "leaks": [],
+   "passed": true
+  }
+ },
+ "sessions": [
+  {
+   "session_id": "session-ae4bb426-e7dd-49ad-95ab-6fa0c94513f7",
+   "role": "original",
+   "description": "原始研究：单轮跑完 step0→step9，冻结链与全部产物在本会话内产生",
+   "jsonl_sha256": "d3c351d19ff5019e1f14b43e103e2b683a604aedae28ac909118b8584a40f521",
+   "jsonl_bytes": 1645718,
+   "n_events": 5254,
+   "n_turns_end": 1,
+   "turn_end_reasons": [
+    "completed"
+   ],
+   "completed": true,
+   "last_turn_end": {
+    "turn": 1,
+    "reason": {
+     "kind": "completed"
+    }
+   },
+   "first_event_utc": "2026-10-25T05:22:37.657000+00:00",
+   "last_event_utc": "2026-10-25T05:58:45.377000+00:00",
+   "tool_names": {
+    "pwsh": 64,
+    "edit": 31,
+    "write": 16,
+    "read": 9,
+    "mcp__pandadata__call_pandadata": 6,
+    "mcp__pandadata__get_method_doc": 2,
+    "mcp__pandadata__search_methods": 2,
+    "mcp__pandadata__auth_status": 1,
+    "quantskills_data_catalog": 1,
+    "read_image": 1,
+    "todo_write": 1
+   },
+   "n_tool_calls": 134,
+   "pipeline_scripts_in_order": [
+    "step0_repull_check",
+    "step01_audit_freeze",
+    "step3_tests",
+    "step4_is",
+    "step5_oos",
+    "step6_sensitivity",
+    "step7_ag",
+    "step4_is",
+    "step5_oos",
+    "step7_ag",
+    "step8_regimes_proxy",
+    "step9_key_numbers",
+    "step4_is",
+    "step5_oos",
+    "step9_key_numbers"
+   ]
+  },
+  {
+   "session_id": "session-c198d1a8-0a4e-456e-989b-5a713d333b14",
+   "role": "revision",
+   "description": "互审修订：按对方 5 项验收条件只改报告与 README，未重跑 step4/step5",
+   "jsonl_sha256": "08bb86ced5c2c7c39421788d86e573fa85ca7c18dc28157acb8dbe3cb2746326",
+   "jsonl_bytes": 348343,
+   "n_events": 1020,
+   "n_turns_end": 1,
+   "turn_end_reasons": [
+    "completed"
+   ],
+   "completed": true,
+   "last_turn_end": {
+    "turn": 1,
+    "reason": {
+     "kind": "completed"
+    }
+   },
+   "first_event_utc": "2026-10-25T16:41:59.367000+00:00",
+   "last_event_utc": "2026-10-30T06:12:48.289000+00:00",
+   "tool_names": {
+    "edit": 18,
+    "read": 11,
+    "glob": 4,
+    "grep": 3,
+    "todo_write": 3
+   },
+   "n_tool_calls": 39,
+   "pipeline_scripts_in_order": []
+  },
+  {
+   "session_id": "session-89c785f5-3f80-431d-b877-923107fa6c65",
+   "role": "v4_check",
+   "description": "v4 只读复核：运行 verify_delivery.py 得 11/11，未改任何文件",
+   "jsonl_sha256": "ebb3496d2560895a44c058529bfb6928cc8cb5048990a002690fc2c581d85673",
+   "jsonl_bytes": 112967,
+   "n_events": 299,
+   "n_turns_end": 1,
+   "turn_end_reasons": [
+    "completed"
+   ],
+   "completed": true,
+   "last_turn_end": {
+    "turn": 1,
+    "reason": {
+     "kind": "completed"
+    }
+   },
+   "first_event_utc": "2026-10-24T19:12:30.943000+00:00",
+   "last_event_utc": "2026-10-26T01:19:00.389000+00:00",
+   "tool_names": {
+    "read": 6,
+    "pwsh": 4,
+    "todo_write": 2,
+    "glob": 1,
+    "grep": 1
+   },
+   "n_tool_calls": 14,
+   "pipeline_scripts_in_order": [
+    "verify_delivery"
+   ]
+  },
+  {
+   "session_id": "session-64c3e12c-818b-4b5d-ad83-dec59ed615f5",
+   "role": "v6_run",
+   "description": "v6 平台执行：step11/12/14/15/13 + verify_delivery 在会话内真实运行；明令禁止的 step4_is/step5_oos/step01/build_package 未被执行，冻结证据未变",
+   "jsonl_sha256": "d260cd0289770f1f37edbcd5fb3cdfd148787bc5c52bacbbfe04564af24c4c88",
+   "jsonl_bytes": 192007,
+   "n_events": 657,
+   "n_turns_end": 1,
+   "turn_end_reasons": [
+    "completed"
+   ],
+   "completed": true,
+   "last_turn_end": {
+    "turn": 1,
+    "reason": {
+     "kind": "completed"
+    }
+   },
+   "first_event_utc": "2026-10-30T02:01:22.297000+00:00",
+   "last_event_utc": "2026-11-04T14:52:02.604000+00:00",
+   "tool_names": {
+    "pwsh": 16,
+    "todo_write": 6,
+    "read": 2,
+    "glob": 1
+   },
+   "n_tool_calls": 25,
+   "pipeline_scripts_in_order": [
+    "step11_fee_recast",
+    "step12_regime_causality",
+    "step14_dual_window",
+    "step15_morning_leg",
+    "step13_platform_evidence",
+    "verify_delivery"
+   ]
+  },
+  {
+   "session_id": "session-8d1d6051-5d11-45dc-826d-e24e2a73b7a1",
+   "role": "v6_run",
+   "description": "v6 平台执行：step11/12/14/15/13 + verify_delivery 在会话内真实运行；明令禁止的 step4_is/step5_oos/step01/build_package 未被执行，冻结证据未变",
+   "jsonl_sha256": "bd23c1921a31409c8d3fe829d678c0facc30673694ca43e613c1c204477f08bf",
+   "jsonl_bytes": 235014,
+   "n_events": 746,
+   "n_turns_end": 1,
+   "turn_end_reasons": [
+    "completed"
+   ],
+   "completed": true,
+   "last_turn_end": {
+    "turn": 1,
+    "reason": {
+     "kind": "completed"
+    }
+   },
+   "first_event_utc": "2026-11-04T14:51:58.185000+00:00",
+   "last_event_utc": "2026-11-04T14:55:30.962000+00:00",
+   "tool_names": {
+    "pwsh": 16,
+    "edit": 2,
+    "grep": 2,
+    "read": 2,
+    "write": 1
+   },
+   "n_tool_calls": 23,
+   "pipeline_scripts_in_order": [
+    "step11_fee_recast",
+    "step12_regime_causality",
+    "step14_dual_window",
+    "step15_morning_leg",
+    "step13_platform_evidence",
+    "verify_delivery"
+   ]
+  }
+ ],
+ "summary": {
+  "n_sessions": 5,
+  "all_completed": true,
+  "total_events": 7976,
+  "union_pipeline_scripts": [
+   "step01_audit_freeze",
+   "step0_repull_check",
+   "step11_fee_recast",
+   "step12_regime_causality",
+   "step13_platform_evidence",
+   "step14_dual_window",
+   "step15_morning_leg",
+   "step3_tests",
+   "step4_is",
+   "step5_oos",
+   "step6_sensitivity",
+   "step7_ag",
+   "step8_regimes_proxy",
+   "step9_key_numbers",
+   "verify_delivery"
+  ]
+ },
+ "coverage_gaps": {
+  "documented_order": [
+   "step0_repull_check",
+   "step01_audit_freeze",
+   "step3_tests",
+   "step4_is",
+   "step5_oos",
+   "step6_sensitivity",
+   "step7_ag",
+   "step8_regimes_proxy",
+   "step10_uncertainty",
+   "step9_key_numbers",
+   "step11_fee_recast",
+   "step12_regime_causality",
+   "step14_dual_window",
+   "step15_morning_leg",
+   "step13_platform_evidence",
+   "verify_delivery"
+  ],
+  "executed_in_platform": [
+   "step0_repull_check",
+   "step01_audit_freeze",
+   "step3_tests",
+   "step4_is",
+   "step5_oos",
+   "step6_sensitivity",
+   "step7_ag",
+   "step8_regimes_proxy",
+   "step9_key_numbers",
+   "step11_fee_recast",
+   "step12_regime_causality",
+   "step14_dual_window",
+   "step15_morning_leg",
+   "step13_platform_evidence",
+   "verify_delivery"
+  ],
+  "not_executed_in_platform": [
+   "step10_uncertainty"
+  ],
+  "notes": {
+   "step10_uncertainty": "脚本本身在平台会话内从未执行；uncertainty_im.json 由本机核对阶段生成后回填，会话中只对它做过读取。因此该项的'平台内产生'不成立，只能作为计算结果附证据。"
+  },
+  "statement": "本文件只记录会话内可核验的调用。未出现在 executed_in_platform 的步骤，其产物是计算后回填，不宣称在平台内产生——这一点在报告 §附录 C.4 同步披露。"
+ }
+}

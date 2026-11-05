@@ -1,0 +1,21 @@
+请在工作区「LSY04-Q3-分钟信号延迟成本/」完成分钟级日内信号（VWAP 偏离均值回归）在延迟和成本后的价值保留研究。先完整阅读 LSY04-Q3-分钟信号延迟成本/README.md（含信号契约、合约与成本参数、冻结基线、样本划分和范围边界），然后严格按以下步骤执行，全部用 Python（pandas/pyarrow/numpy/scipy/matplotlib 已安装），只在本目录及 ../AG成本校准研究/data/（只读）内读写文件：
+
+0. 数据真实性抽查：用 panda_data 的 get_future_min 重新拉取 2025-09 当月 IM 1 分钟线，与 data/IM_1m_202509.parquet 中经 dominant.parquet 映射过滤出的主力合约 bar 逐行比对 open/high/low/close/volume 的一致率，结果写入报告。若 panda_data 不可用，如实标注「真实性抽查未执行，引用既有 audit_report.json 为先验证据」，不得伪造比对结果。
+
+1. 数据审计（IM 与 AG 各一份，参考 skill-intraday-data-quality-auditor 口径）：按 symbol+trading_date 分组；检测重复时间戳、乱序、缺口（IM 午休 11:31-13:00 与隔夜缺口不算缺失；AG 夜盘 21:01-02:30 并入次日 trading_date 后按组内检查）；OHLCV 不变量（high≥max(open,close)、low≤min(open,close)、volume≥0）；IM 主力每交易日应 240 根（09:31-11:30, 13:01-15:00）。IM 数据在 data/IM_1m_*.parquet，主力过滤必须用 data/dominant.parquet（date → 主力 symbol 映射）按 date 关联后取 symbol==映射值（dominant_id 列是根代码不是主力标记，直接用它过滤会得到 0 行）；AG 数据在 ../AG成本校准研究/data/AG_1m_*.parquet（文件内只含主力合约，无需过滤）。输出 audit_im.json 与 audit_ag.json（含 status: pass/warning/fail/insufficient-evidence、metrics、findings，findings 必须附证据）。
+
+2. 冻结数据集：IM 按 dominant.parquet 映射取主力 bar、AG 直接取全部 bar，各自按 (trading_date, datetime) 排序，导出 frozen_bars_im.parquet / frozen_bars_ag.parquet + dataset_manifest.json（行数、日期范围、列清单、文件 SHA-256）。此后所有计算只用冻结数据集。
+
+3. 信号实现 + 单元测试：按 README §3 契约实现 VWAP 偏离信号与回测引擎（含延迟 k 参数、滑点、费率、趋势 guard、尾盘 guard、日内强平）。先验证 VWAP 量纲口径（README §3 规则）并写入 manifest。单元测试至少覆盖：无 shift(-N) 类前视（打乱未来数据信号不变）、VWAP/σ 状态逐日重置、14:30 后无新开仓、最后一根 bar 的信号不成交、k 延迟成交价取 t+k 根 bar 的开盘价、成本按不利方向。测试不过则修复后重跑，不得带病进入第 4 步。
+
+4. IS 调参（只用 2022-08-01 ~ 2025-09-30）：入场 θ_in ∈ {1.5, 2.0, 2.5, 3.0} × 出场 θ_out ∈ {0.25, 0.5, 1.0} × 趋势 guard {开, 关}，共 24 组；成本统一用滑点 1 tick/边 + 公示费率（平今费率以步骤 4a 核验值为准）。4a. 先用 panda_data get_future_detail 核验 IM 与 AG 的乘数/tick/公示费率（尤其 CFFEX 平今费率），结果与来源写入报告；不可用则用 README §4 初值并如实标注。选定标准：IS 净夏普最高且交易数 ≥200。把选定参数、完整成本表（乘数/tick/开仓费率/平今费率/滑点）、样本划分写入 run_manifest.json；跑 OOS 前先把成本表完整打印展示。
+
+5. OOS 单次通过（IS 结束后第 11 个交易日起 ~ 2026-09-30，embargo 10 个交易日；用交易日历确定实际起点并写明）：冻结参数只跑一次，输出 oos_summary.csv（净收益、年化净夏普（日频 PnL 年化，写明口径）、最大回撤、交易数、胜率、分月表）。OOS 内不做任何调参。
+
+6. 延迟与成本敏感性曲线（OOS，同一冻结参数）：a) 延迟曲线：成交延迟 k ∈ {0,1,2,3,5}（k=0 为同 bar 收盘成交的理想上界，全程标注不可实现），输出 latency_curve_im.csv（k、净夏普、净收益、交易数）并绘图；b) 成本曲线：滑点 {0, 0.5, 1, 2, 3} tick/边 × 平今费率档（按步骤 4a 核验的公示值上下取 3~4 档）网格，输出 cost_curve_im.csv + 热力图 png；c) 报告盈亏平衡点（OOS 净夏普=0 的滑点/费率组合）与价值保留率（README §5 B0 定义）。
+
+7. AG 稳健性对照（冻结契约迁移，不重新调参）：IM 选定参数与 guards 原样用于 AG，OOS 用同一日历窗口；成本用 AG 成本校准研究的校准口径（2 tick 基线 + 万0.5 费率情景，见 ../AG成本校准研究/README.md §4-5）。输出 latency_curve_ag.csv，并对比两标的延迟衰减速度与价值保留率差异，写入报告。
+
+8. 失效条件与对照信号：a) regime 分组统计 OOS 逐日盈亏：趋势日 vs 震荡日（|日收盘−日开盘| / 过去20日日均绝对振幅 的分位划分，写明阈值）、20 日已实现波动三分位、上午开仓 vs 下午开仓子集、主力切换日 ±1 个交易日；输出 failure_regimes.csv，并给出形如「当 X 条件成立时 OOS 净夏普<0，应停用/规避」的失效条件句（每条附证据数字）。b) 对照信号：分钟成交量代理 flow_imbalance = Σ((close−low)/(high−low)−0.5)×2×vol / Σvol（滚动 30 bar 加总后做 z 分，入场出场规则与主信号一致），过同一延迟/成本框架输出 proxy_signal_comparison.csv；报告全程标注「分钟成交量代理，非订单流失衡」；若其 IS 即无效，如实报告 IS 结果并跳过其 OOS。c) OFI 升阶不立项的核查证据（本地无盘口/L2/逐笔数据，仅可转债 2026-09-08 单日样本）写入报告附录。
+
+9. 产出（保存到 LSY04-Q3-分钟信号延迟成本/）：报告.md —— 开头依次列四项核心完成条件的对应章节（冻结信号 / 样本外净收益 / 延迟成本曲线 / 失效条件）+ 价值验收章节（相对冻结基线 B0/B1：改变了什么交易或研究决策、作用多大（价值保留率与盈亏平衡点）、适用边界（品种/regime/时段）；负结果如实写）；结尾列范围边界（README §8 全文要点）。另出 key_numbers.json（机器可读：IS/OOS 净夏普、价值保留率、盈亏平衡滑点与费率、失效条件句列表等）。完成后给出简明结论摘要（含：OOS 净夏普与保留率、延迟衰减速度、盈亏平衡成本、失效条件、对交易/研究决策的含义）。

@@ -1,0 +1,175 @@
+{
+ "oos_window": [
+  "20251023",
+  "20260930"
+ ],
+ "embargo_window": [
+  "20251009",
+  "20251022"
+ ],
+ "frozen_params": {
+  "theta_in": 2.5,
+  "theta_out": 0.25,
+  "trend_guard": true,
+  "trend_tstat_thr": 3.0,
+  "vwap_window": 30,
+  "sigma_window": 30,
+  "trend_window": 30,
+  "entry_cutoff": "14:30:00",
+  "mode": "vwap"
+ },
+ "n_oos_days": 231,
+ "oos": {
+  "label": "OOS_frozen_k1",
+  "n_trades": 134,
+  "n_days": 231,
+  "net_pnl": -20757.643119998793,
+  "gross_pnl": 42680.0000000012,
+  "slip_cost": 10720.0,
+  "fee_cost": 52717.64312,
+  "sharpe": -0.2932135170977776,
+  "sharpe_gross": 0.5982242860505654,
+  "ann_net_pnl": -22644.701585453236,
+  "max_drawdown": -53290.16487999953,
+  "win_rate": 0.5597014925373134,
+  "avg_net_per_trade": -154.90778447760295,
+  "avg_hold_bars": 22.23134328358209,
+  "forced_close_share": 0.022388059701492536,
+  "n_long": 67,
+  "n_short": 67,
+  "gross_per_trade": 318.5074626865761,
+  "net_per_trade_bps_of_notional": -0.9963816640348898,
+  "daily_std": 4864.99439379695
+ },
+ "B0_k0_zerocost": {
+  "label": "B0_k0_zerocost",
+  "n_trades": 134,
+  "n_days": 231,
+  "net_pnl": 50080.0000000012,
+  "gross_pnl": 50080.0000000012,
+  "slip_cost": 0.0,
+  "fee_cost": 0.0,
+  "sharpe": 0.7054082027969119,
+  "sharpe_gross": 0.7054082027969119,
+  "ann_net_pnl": 54632.72727272858,
+  "max_drawdown": -41639.99999999978,
+  "win_rate": 0.6567164179104478,
+  "avg_net_per_trade": 373.73134328359106,
+  "avg_hold_bars": 22.253731343283583,
+  "forced_close_share": 0.022388059701492536,
+  "n_long": 67,
+  "n_short": 67,
+  "gross_per_trade": 373.73134328359106,
+  "net_per_trade_bps_of_notional": 2.403880769817914,
+  "daily_std": 4878.7897775170995
+ },
+ "k1_zerocost": {
+  "label": "k1_zerocost",
+  "n_trades": 134,
+  "n_days": 231,
+  "net_pnl": 42680.0000000012,
+  "gross_pnl": 42680.0000000012,
+  "slip_cost": 0.0,
+  "fee_cost": 0.0,
+  "sharpe": 0.5982242860505654,
+  "sharpe_gross": 0.5982242860505654,
+  "ann_net_pnl": 46560.00000000131,
+  "max_drawdown": -44519.99999999953,
+  "win_rate": 0.6194029850746269,
+  "avg_net_per_trade": 318.5074626865761,
+  "avg_hold_bars": 22.23134328358209,
+  "forced_close_share": 0.022388059701492536,
+  "n_long": 67,
+  "n_short": 67,
+  "gross_per_trade": 318.5074626865761,
+  "net_per_trade_bps_of_notional": 2.0486704186584337,
+  "daily_std": 4902.850617976702
+ },
+ "value_retention_vs_B0": -0.4156650233654771,
+ "monthly": [
+  {
+   "month": "202510",
+   "net_pnl": -4527.3293599999,
+   "n_trades": 8,
+   "sharpe": -2.9243222621,
+   "win_rate": 0.5
+  },
+  {
+   "month": "202511",
+   "net_pnl": 11216.5528400001,
+   "n_trades": 17,
+   "sharpe": 1.4478219282,
+   "win_rate": 0.5882352941
+  },
+  {
+   "month": "202512",
+   "net_pnl": -20751.2293999996,
+   "n_trades": 15,
+   "sharpe": -2.8980034508,
+   "win_rate": 0.6
+  },
+  {
+   "month": "202601",
+   "net_pnl": 15676.4047600002,
+   "n_trades": 8,
+   "sharpe": 8.7557581053,
+   "win_rate": 0.875
+  },
+  {
+   "month": "202602",
+   "net_pnl": -16325.94656,
+   "n_trades": 12,
+   "sharpe": -2.7014820981,
+   "win_rate": 0.5
+  },
+  {
+   "month": "202603",
+   "net_pnl": 9894.5971600002,
+   "n_trades": 9,
+   "sharpe": 1.1861585689,
+   "win_rate": 0.4444444444
+  },
+  {
+   "month": "202604",
+   "net_pnl": 2854.53976,
+   "n_trades": 10,
+   "sharpe": 0.9756229271,
+   "win_rate": 0.6
+  },
+  {
+   "month": "202605",
+   "net_pnl": -23815.1529200001,
+   "n_trades": 10,
+   "sharpe": -5.1883678781,
+   "win_rate": 0.4
+  },
+  {
+   "month": "202606",
+   "net_pnl": 18180.0590799999,
+   "n_trades": 14,
+   "sharpe": 3.6375146391,
+   "win_rate": 0.6428571429
+  },
+  {
+   "month": "202607",
+   "net_pnl": 11557.42128,
+   "n_trades": 10,
+   "sharpe": 1.0570751434,
+   "win_rate": 0.6
+  },
+  {
+   "month": "202608",
+   "net_pnl": -16040.60124,
+   "n_trades": 7,
+   "sharpe": -2.4751097212,
+   "win_rate": 0.2857142857
+  },
+  {
+   "month": "202609",
+   "net_pnl": -8676.9585199995,
+   "n_trades": 14,
+   "sharpe": -2.195606792,
+   "win_rate": 0.5714285714
+  }
+ ]
+}

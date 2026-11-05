@@ -1,0 +1,1210 @@
+{
+ "audit_meta": {
+  "target": "LSY04-Q3 分钟级日内信号延迟与成本价值保留（IM 主 / AG 稳健性）",
+  "root": "<PROJECT_ROOT>",
+  "auditor_role": "independent reviewer（只读审核，全部产物写入 review/）",
+  "sandbox": "review/_sandbox（选题包副本）+ review/AG成本校准研究/data（AG 数据副本）",
+  "originals_unchanged": true,
+  "originals_files": 115,
+  "python": "session python 3.12 + pandas 2.3 / pyarrow 25 / numpy"
+ },
+ "verdict": {
+  "overall": "有条件通过",
+  "why_not_pass": "F-01（延迟曲线非单调未披露，核心条件③解读失真）与 F-02（夏普类比例无不确定性）属 high",
+  "why_not_reject": "无 critical：SHA 双清单一致、因果性 134/134 通过、净收益/网格/平衡点逐位复现、单测 10/10、冻结与选择可复现、价值结论的经济支柱（成本/边际 1.49）成立",
+  "four_conditions": [
+   {
+    "id": 1,
+    "name": "冻结信号",
+    "verdict": "通过",
+    "basis": [
+     "frozen_bars_im/ag SHA-256 与 dataset_manifest 及 run_manifest 完全一致",
+     "重跑 step4 复现 24 组网格（全列零差异）与 θ=2.5/0.25，run_manifest mtime 早于 oos_trades 44 秒",
+     "step3_tests 重跑 10/10"
+    ]
+   },
+   {
+    "id": 2,
+    "name": "样本外净收益",
+    "verdict": "通过",
+    "basis": [
+     "净收益 −20,757.64312、净夏普 −0.293214、回撤 −53,290.16、胜率 0.5597 与 12 个月分月表全部逐位复算一致",
+     "附注：夏普绝对值不显著（t=−0.28），属解释问题而非数字错误，见 F-02"
+    ]
+   },
+   {
+    "id": 3,
+    "name": "延迟/成本曲线",
+    "verdict": "存疑",
+    "basis": [
+     "cost_curve 6 点与盈亏平衡插值完全复现",
+     "k=0 全程标注不可实现",
+     "但延迟曲线非单调且正文按单调衰减叙述（F-01），半衰期指标不成立"
+    ]
+   },
+   {
+    "id": 4,
+    "name": "失效条件",
+    "verdict": "通过",
+    "basis": [
+     "regime 阈值复算与 IS 冻结值逐位一致",
+     "failure_regimes.csv 与 §10.2 全部数字一致",
+     "小样本分组已有“样本太小不作结论/弱证据”标注与总括 caveat"
+    ]
+   }
+  ]
+ },
+ "checks": [
+  {
+   "check_id": "A1",
+   "item": "附录 A 脚本齐全且产物清单可对上磁盘",
+   "expected": "26 个产物全部存在",
+   "observed": {
+    "listed": 26,
+    "missing": [],
+    "on_disk_not_listed": [
+     "README.md",
+     "oos_trades_ag.csv",
+     "peer_review_prompt.txt",
+     "session_prompt.txt",
+     "报告.md"
+    ],
+    "n_scripts": 13
+   },
+   "match": true,
+   "evidence": "报告.md:20；scripts/（13 个 .py）",
+   "severity_if_fail": "medium",
+   "note": "oos_trades_ag.csv 未列入清单（info）"
+  },
+  {
+   "check_id": "A2",
+   "item": "沙箱重跑 step3_tests.py 单元测试",
+   "expected": "10/10 通过、exit 0",
+   "observed": "10/10 passed, exit=0（PASS T1×3/T2..T8）",
+   "match": true,
+   "evidence": "review/_out_20.txt 未涉；见对话记录与沙箱执行",
+   "severity_if_fail": "critical",
+   "note": "T1 循环 3 次构成 10 条记录；报告 §4.2 已用「T1 (×3)」披露"
+  },
+  {
+   "check_id": "A3",
+   "item": "沙箱重跑 step4_is.py：24 组网格选择的冻结参数",
+   "expected": "θ_in=2.5 / θ_out=0.25 / guard=True, IS sharpe −1.1148, 512 笔",
+   "observed": {
+    "selected": "2.5/0.25/True",
+    "is_sharpe": -1.1148,
+    "n_trades": 512,
+    "grid_max_abs_diff_all_columns": 0.0,
+    "frozen_params_equal": true,
+    "sample_split_equal": true
+   },
+   "match": true,
+   "evidence": "review/_sandbox/is_grid.csv vs _orig_is_grid.csv",
+   "severity_if_fail": "critical",
+   "note": "仅 frozen_at 时间戳不同（预期）"
+  },
+  {
+   "check_id": "A4",
+   "item": "沙箱重跑 step5_oos.py 及“删除信号缓存后重建”",
+   "expected": "与原件逐字节一致",
+   "observed": {
+    "oos_summary_diff": "none",
+    "oos_trades_diff": "none",
+    "oos_daily_pnl_diff": "none",
+    "cache_rebuild_diff": "none"
+   },
+   "match": true,
+   "evidence": "review/_sandbox/ vs _orig_*",
+   "severity_if_fail": "critical",
+   "note": ""
+  },
+  {
+   "check_id": "B1",
+   "item": "frozen_bars_im/ag 的 SHA-256 与两份 manifest 一致",
+   "expected": "79f6f9…b797f / fdb465…46ef",
+   "observed": {
+    "frozen_bars_im": {
+     "actual": "79f6f91251d90afa…",
+     "match_dm": true,
+     "match_rm": true
+    },
+    "frozen_bars_ag": {
+     "actual": "fdb465ab1f49bbcb…",
+     "match_dm": true,
+     "match_rm": true
+    }
+   },
+   "match": true,
+   "evidence": "dataset_manifest.json / run_manifest.json:679-682",
+   "severity_if_fail": "critical",
+   "note": ""
+  },
+  {
+   "check_id": "B1b",
+   "item": "data/ 源月度文件 SHA 抽样（5 个）",
+   "expected": "全部一致",
+   "observed": {
+    "IM_1m_202207.parquet": {
+     "exist": true,
+     "match": true
+    },
+    "IM_1m_202208.parquet": {
+     "exist": true,
+     "match": true
+    },
+    "IM_1m_202209.parquet": {
+     "exist": true,
+     "match": true
+    },
+    "IM_1m_202210.parquet": {
+     "exist": true,
+     "match": true
+    },
+    "IM_1m_202211.parquet": {
+     "exist": true,
+     "match": true
+    }
+   },
+   "match": true,
+   "evidence": "dataset_manifest.datasets.frozen_bars_im.source_files_sha256",
+   "severity_if_fail": "high",
+   "note": ""
+  },
+  {
+   "check_id": "B2",
+   "item": "IM 冻结数据：行数/交易日/每日根数/时段/重复/乱序",
+   "expected": "244320 行、1018 日、240 根/日、09:31-11:30+13:01-15:00、0 重复 0 乱序",
+   "observed": {
+    "rows": 244320,
+    "dates": 1018,
+    "min_max_per_day": [
+     240,
+     240
+    ],
+    "days_not_240": 0,
+    "dup": 0,
+    "monotonic": true,
+    "morning_times": 120,
+    "afternoon_times": 120,
+    "outside_session_rows": 0
+   },
+   "match": true,
+   "evidence": "frozen_bars_im.parquet 独立重算",
+   "severity_if_fail": "critical",
+   "note": ""
+  },
+  {
+   "check_id": "B3",
+   "item": "OHLCV 不变量与 tick 网格",
+   "expected": "全部违例为 0；zero_volume=7；tick 残差≈0",
+   "observed": {
+    "ohlcv": {
+     "high_lt_max_oc": 0,
+     "low_gt_min_oc": 0,
+     "high_lt_low": 0,
+     "negative_volume": 0,
+     "zero_volume_bars": 7,
+     "nonpositive_price": 0,
+     "nan_price_or_volume": 0,
+     "nan_amount": 0
+    },
+    "tick": {
+     "tick": 0.2,
+     "max_residual": 7.275957614183426e-12,
+     "bars_off_grid": 0
+    }
+   },
+   "match": true,
+   "evidence": "review/_raw_b.json B2b/B2c",
+   "severity_if_fail": "critical",
+   "note": ""
+  },
+  {
+   "check_id": "B3b",
+   "item": "audit_im.json 关键数字复算（bars=244320、1018 日、0 缺口）",
+   "expected": "与 audit_im.json 完全一致",
+   "observed": {
+    "n_rows": {
+     "audit": 244320,
+     "mine": 244320,
+     "match": true
+    },
+    "n_trading_dates": {
+     "audit": 1018,
+     "mine": 1018,
+     "match": true
+    },
+    "n_symbols": {
+     "audit": 23,
+     "mine": 23,
+     "match": true
+    },
+    "dup_timestamp_rows": {
+     "audit": 0,
+     "mine": 0,
+     "match": true
+    },
+    "groups_with_gaps": {
+     "audit": 0,
+     "mine": 0,
+     "match": true
+    },
+    "zero_volume": {
+     "audit": 7,
+     "mine": 7,
+     "match": true
+    }
+   },
+   "match": true,
+   "evidence": "audit_im.json metrics",
+   "severity_if_fail": "high",
+   "note": ""
+  },
+  {
+   "check_id": "B3c",
+   "item": "amount/volume/200 与价格量纲一致性",
+   "expected": "median_rel_err≈7.25e-5（vs typical price）",
+   "observed": {
+    "vs_close": 0.0002144957,
+    "vs_typical": 7.247729e-05,
+    "share_within_1pct": 0.9999959068899322
+   },
+   "match": true,
+   "evidence": "audit_im.json metrics.amount_volume_avgpx_vs_typical",
+   "severity_if_fail": "medium",
+   "note": "audit 的键名即为 vs_typical，口径正确"
+  },
+  {
+   "check_id": "C1",
+   "item": "代码层前视扫描（shift(- / bfill / center / ffill / expanding）",
+   "expected": "无未来取数写法",
+   "observed": "shift(- 仅命中 step3_tests.py:5 docstring；bfill/center/ffill/expanding 均 0",
+   "match": true,
+   "evidence": "grep scripts/*.py（见 报告 §4.2 T1）",
+   "severity_if_fail": "critical",
+   "note": ""
+  },
+  {
+   "check_id": "C2",
+   "item": "成交表：信号→成交延迟恒为 1 根；开仓价=该 bar 开盘价",
+   "expected": "offset 全 1；134/134 误差 0",
+   "observed": {
+    "offset_values": [
+     1
+    ],
+    "entry_eq_open": {
+     "n": 134,
+     "missing_bars": 0,
+     "max_abs_err": 0.0
+    }
+   },
+   "match": true,
+   "evidence": "oos_trades.csv × frozen_bars_im.parquet 回连",
+   "severity_if_fail": "critical",
+   "note": ""
+  },
+  {
+   "check_id": "C3",
+   "item": "平仓价口径：非强平=bar open、强平=最后 bar close",
+   "expected": "131 笔非强平误差 0；3 笔强平等于 15:00 收盘",
+   "observed": {
+    "nonforced": {
+     "n": 131,
+     "max_abs_err": 0.0
+    },
+    "forced": {
+     "n": 3,
+     "detail": [
+      {
+       "exit_raw": 7446.4,
+       "bar_open": 7445.8,
+       "bar_close": 7446.4,
+       "err_vs_close": 0.0
+      },
+      {
+       "exit_raw": 7990.8,
+       "bar_open": 7988.2,
+       "bar_close": 7990.8,
+       "err_vs_close": 0.0
+      },
+      {
+       "exit_raw": 8405.6,
+       "bar_open": 8408.2,
+       "bar_close": 8405.6,
+       "err_vs_close": 0.0
+      }
+     ]
+    }
+   },
+   "match": true,
+   "evidence": "engine.py:231-234 与成交表一致",
+   "severity_if_fail": "critical",
+   "note": ""
+  },
+  {
+   "check_id": "C4",
+   "item": "时间与跨日守卫：14:30 后不开仓、15:00 后不平仓、无隔夜",
+   "expected": "三项均为 0",
+   "observed": {
+    "entry_after_1430": 0,
+    "exit_after_1500": 0,
+    "cross_day": 0
+   },
+   "match": true,
+   "evidence": "oos_trades.csv",
+   "severity_if_fail": "critical",
+   "note": ""
+  },
+  {
+   "check_id": "C5",
+   "item": "方向与信号一致：z<−θ 开多 / z>+θ 开空",
+   "expected": "违例 0；min|z| ≥ 2.5",
+   "observed": {
+    "n_long": 67,
+    "violations": 0,
+    "min_abs_z": 2.500078397578599
+   },
+   "match": true,
+   "evidence": "oos_trades.csv entry_z",
+   "severity_if_fail": "high",
+   "note": ""
+  },
+  {
+   "check_id": "D1",
+   "item": "IS/embargo/OOS 从冻结日历独立重建",
+   "expected": "IS 771 日；embargo 20251009–20251022（10 日）；OOS 20251023 起 231 日",
+   "observed": {
+    "is_days_mine": 771,
+    "is_days_manifest": 771,
+    "embargo_window_mine": [
+     "20251009",
+     "20251022"
+    ],
+    "embargo_window_manifest": [
+     "20251009",
+     "20251022"
+    ],
+    "n_embargo_mine": 10,
+    "n_embargo_manifest": 10,
+    "oos_first_mine": "20251023",
+    "oos_first_manifest": "20251023",
+    "oos_days_mine": 231,
+    "oos_days_manifest": 231,
+    "is_last_mine": "20250930",
+    "is_last_manifest": "20250930",
+    "holiday_gap_check": [
+     "20251009",
+     "20251010",
+     "20251013",
+     "20251014",
+     "20251015",
+     "20251016",
+     "20251017",
+     "20251020",
+     "20251021",
+     "20251022"
+    ]
+   },
+   "match": true,
+   "evidence": "frozen_bars_im.parquet + run_manifest.sample_split",
+   "severity_if_fail": "critical",
+   "note": ""
+  },
+  {
+   "check_id": "D2",
+   "item": "OOS 只用冻结参数、无二次调参",
+   "expected": "step5 仅读 run_manifest.frozen_params；无 grid/best/sort_values",
+   "observed": "grep 零命中；冻结参数与 manifest 一致",
+   "match": true,
+   "evidence": "scripts/step5_oos.py:17-36",
+   "severity_if_fail": "critical",
+   "note": ""
+  },
+  {
+   "check_id": "D3",
+   "item": "选参门槛 n_trades≥200 是否属 README 契约",
+   "expected": "README 未规定该门槛",
+   "observed": {
+    "in_readme": false
+   },
+   "match": false,
+   "evidence": "README.md §3/§6 全文",
+   "severity_if_fail": "low",
+   "note": "报告 §6.1 已披露；方向保守（门槛把选择从 −0.473/158 笔推到 −1.115/512 笔）"
+  },
+  {
+   "check_id": "D4",
+   "item": "冻结早于 OOS 的时序证据",
+   "expected": "run_manifest mtime < oos_trades mtime",
+   "observed": {
+    "unit_tests": "13:47:38",
+    "run_manifest": "13:49:05",
+    "oos_trades": "13:49:49"
+   },
+   "match": true,
+   "evidence": "review/_snapshot_before.json",
+   "severity_if_fail": "high",
+   "note": ""
+  },
+  {
+   "check_id": "E1",
+   "item": "OOS 净收益/净夏普/回撤/胜率/日频序列独立复算",
+   "expected": "−20,757.64 / −0.293214 / −53,290.16 / 0.559701 / 231 日",
+   "observed": {
+    "net_pnl": -20757.643119998793,
+    "net_diff": 3.637978807091713e-12,
+    "sharpe": -0.2932135170977776,
+    "sharpe_diff": 0.0,
+    "mdd": -53290.16487999953,
+    "mdd_diff": 0.0,
+    "win_rate": 0.5597014925373134,
+    "daily_max_abs_diff": 3.637978807091713e-12,
+    "daily_mismatch_gt_1e-6": 0
+   },
+   "match": true,
+   "evidence": "oos_trades.csv 自写公式复算（不 import engine）",
+   "severity_if_fail": "critical",
+   "note": ""
+  },
+  {
+   "check_id": "E2",
+   "item": "净 = 毛 − 滑点 − 手续费；手续费=名义×费率×边",
+   "expected": "逐笔恒等式成立；12 个月全部对上",
+   "observed": {
+    "monthly_max_abs_diff": 3.637978807091713e-12,
+    "n_trade_diffs": 0,
+    "slip_sum": 10720.0,
+    "fee_sum": 52717.64312
+   },
+   "match": true,
+   "evidence": "oos_trades.csv 逐笔",
+   "severity_if_fail": "critical",
+   "note": ""
+  },
+  {
+   "check_id": "E3",
+   "item": "分月表逐月比对",
+   "expected": "12 个月净收益与笔数完全一致",
+   "observed": {
+    "n_months": 12,
+    "max_abs_diff": 3.637978807091713e-12
+   },
+   "match": true,
+   "evidence": "oos_summary.csv monthly 段",
+   "severity_if_fail": "high",
+   "note": ""
+  },
+  {
+   "check_id": "F1",
+   "item": "cost_curve_im.csv 6 个网格点复算（含公示点）",
+   "expected": "夏普/净收益/费/滑点/往返成本全部一致",
+   "observed": [
+    {
+     "slip": 0.0,
+     "fee_close": 0.0,
+     "published": false,
+     "sharpe_diff": 0.0,
+     "net_diff": 0.0,
+     "rt_cost_diff": 0.0
+    },
+    {
+     "slip": 1.0,
+     "fee_close": 0.0,
+     "published": false,
+     "sharpe_diff": 0.0,
+     "net_diff": 0.0,
+     "rt_cost_diff": 0.0
+    },
+    {
+     "slip": 1.0,
+     "fee_close": 0.000115,
+     "published": false,
+     "sharpe_diff": 2.7755575615628914e-17,
+     "net_diff": 0.0,
+     "rt_cost_diff": 0.0
+    },
+    {
+     "slip": 1.0,
+     "fee_close": 0.00023,
+     "published": true,
+     "sharpe_diff": 0.0,
+     "net_diff": 3.637978807091713e-12,
+     "rt_cost_diff": 0.0
+    },
+    {
+     "slip": 2.0,
+     "fee_close": 0.00023,
+     "published": false,
+     "sharpe_diff": 0.0,
+     "net_diff": 3.637978807091713e-12,
+     "rt_cost_diff": 0.0
+    },
+    {
+     "slip": 3.0,
+     "fee_close": 0.00046,
+     "published": false,
+     "sharpe_diff": 2.220446049250313e-16,
+     "net_diff": 0.0,
+     "rt_cost_diff": -1.1368683772161603e-13
+    }
+   ],
+   "match": true,
+   "evidence": "cost_curve_im.csv",
+   "severity_if_fail": "critical",
+   "note": ""
+  },
+  {
+   "check_id": "F2",
+   "item": "盈亏平衡点线性插值（1 tick 时平今 ≤ 万1.30；0 滑点 ≤ 万1.82）",
+   "expected": "fee_close@1tick=0.000130383；fee_close@0slip=0.000181828",
+   "observed": {
+    "mine": {
+     "slip_ticks_by_fee": {
+      "0.0": null,
+      "0.000115": 1.2990093386009323,
+      "0.00023": null,
+      "0.00046": null
+     },
+     "fee_close_rate_by_slip": {
+      "0.0": 0.00018182840823517782,
+      "0.5": 0.00015610523972848738,
+      "1.0": 0.00013038273329447404,
+      "2.0": 7.893667010786784e-05
+     }
+    },
+    "reported": {
+     "slip_ticks_by_fee": {
+      "0.0": null,
+      "0.000115": 1.2990093386009323,
+      "0.00023": null,
+      "0.00046": null
+     },
+     "fee_close_rate_by_slip": {
+      "0.0": 0.00018182840823517782,
+      "0.5": 0.00015610523972848738,
+      "1.0": 0.00013038273329447404,
+      "2.0": 7.893667010786784e-05
+     }
+    }
+   },
+   "match": true,
+   "evidence": "review/_raw_e.json F2_breakeven",
+   "severity_if_fail": "high",
+   "note": ""
+  },
+  {
+   "check_id": "F3",
+   "item": "k=0 是否全程标注“不可实现的理想上界”",
+   "expected": "latency_curve_im/ag、oos_summary、key_numbers、run_manifest、sensitivity、报告 均标注",
+   "observed": {
+    "files_marked": [
+     "latency_curve_im.csv",
+     "latency_curve_ag.csv",
+     "oos_summary.csv",
+     "key_numbers.json",
+     "run_manifest.json",
+     "sensitivity_im.json",
+     "ag_robustness.json",
+     "报告.md:240/246/403"
+    ]
+   },
+   "match": true,
+   "evidence": "全文件 grep k=0 + 不可实现/NOT achievable",
+   "severity_if_fail": "high",
+   "note": ""
+  },
+  {
+   "check_id": "F4",
+   "item": "延迟曲线单调性（核心条件③的解读）",
+   "expected": "报告叙述为单调衰减、半衰期 1.51 根",
+   "observed": {
+    "zerocost_by_k_reported": {
+     "0": 0.7054,
+     "1": 0.5982,
+     "2": 0.1177,
+     "3": -0.0903,
+     "5": 0.1867
+    },
+    "zerocost_by_k_extended": [
+     0.7054,
+     0.5982,
+     0.1177,
+     -0.0903,
+     0.3457,
+     0.1867,
+     0.3112,
+     0.5383
+    ],
+    "extended_k": [
+     0,
+     1,
+     2,
+     3,
+     4,
+     5,
+     6,
+     8
+    ],
+    "is_monotone_decreasing": false,
+    "half_life_recomputed": 1.5109475223379913
+   },
+   "match": false,
+   "evidence": "latency_curve_im.csv；沙箱 engine 扩展 k=4/6/8",
+   "severity_if_fail": "high",
+   "note": "k=8 零成本毛夏普 0.5383（保留 76%），净夏普 −0.331；报告正文只叙述到 k=3，全文无“单调”字样"
+  },
+  {
+   "check_id": "G1",
+   "item": "regime 阈值只用 IS 冻结并可复算",
+   "expected": "p67=0.606697、p33=0.235946、vol edges 0.010357/0.016017",
+   "observed": {
+    "trend_ratio_p67": 0.6066972501023331,
+    "trend_ratio_p33": 0.23594613670227488,
+    "vol20_tercile_edges": [
+     0.010356515648037119,
+     0.01601673397619777
+    ]
+   },
+   "match": true,
+   "evidence": "failure_regimes.json thresholds_frozen_from_IS",
+   "severity_if_fail": "critical",
+   "note": ""
+  },
+  {
+   "check_id": "G2",
+   "item": "failure_regimes.csv 与报告 §10.2 数字一致",
+   "expected": "下午 −1.64/84、上午 +1.64/50、中性 −2.41/49、震荡 +3.67/49、趋势 −0.58/36、高波动 −1.26/44、中 +0.35/83、低 +8.14/6 天、切换 −4.53/4 笔",
+   "observed": {
+    "ALL_OOS": {
+     "n_trades": 134,
+     "n_days": 231,
+     "sharpe": -0.293
+    },
+    "trend_regime=neutral": {
+     "n_trades": 49,
+     "n_days": 85,
+     "sharpe": -2.413
+    },
+    "trend_regime=range": {
+     "n_trades": 49,
+     "n_days": 79,
+     "sharpe": 3.674
+    },
+    "trend_regime=trend": {
+     "n_trades": 36,
+     "n_days": 67,
+     "sharpe": -0.578
+    },
+    "vol20_tercile=high_vol": {
+     "n_trades": 44,
+     "n_days": 100,
+     "sharpe": -1.262
+    },
+    "vol20_tercile=low_vol": {
+     "n_trades": 7,
+     "n_days": 6,
+     "sharpe": 8.143
+    },
+    "vol20_tercile=mid_vol": {
+     "n_trades": 83,
+     "n_days": 125,
+     "sharpe": 0.351
+    },
+    "morning_entry(09:31-11:59)": {
+     "n_trades": 50,
+     "n_days": 231,
+     "sharpe": 1.637
+    },
+    "afternoon_entry(13:01-14:30)": {
+     "n_trades": 84,
+     "n_days": 231,
+     "sharpe": -1.643
+    },
+    "dominant_switch_day_pm1": {
+     "n_trades": 4,
+     "n_days": 13,
+     "sharpe": -4.526
+    },
+    "non_switch_days": {
+     "n_trades": 130,
+     "n_days": 218,
+     "sharpe": 0.029
+    }
+   },
+   "match": true,
+   "evidence": "failure_regimes.csv vs 报告.md:330-340",
+   "severity_if_fail": "high",
+   "note": "§10.2 已对小样本加“样本太小不作结论/弱证据”并附总括 caveat"
+  },
+  {
+   "check_id": "H1",
+   "item": "OFI 用语：全部为“分钟成交量代理，非…”或“不立项”语境",
+   "expected": "无违规用法",
+   "observed": {
+    "report_hits": [
+     [
+      20,
+      "产物清单：`audit_im.json`、`audit_ag.json`、`frozen_bars_im.parquet"
+     ],
+     [
+      341,
+      "### 10.3 对照信号：分钟成交量代理（**分钟成交量代理，非订单流失衡**）"
+     ],
+     [
+      344,
+      "- **全程标注：「分钟成交量代理，非订单流失衡（NOT order-flow imbalance / OFI）」**。"
+     ],
+     [
+      355,
+      "### 10.4 OFI 升阶不立项的核查证据（附录）"
+     ],
+     [
+      357,
+      "- 本地数据盘点（`ofi_evidence.json`）：工作区（含 `../AG成本校准研究/`）仅有 **分钟 b"
+     ],
+     [
+      359,
+      "- 结论：**OFI 升阶需要报价级 add/cancel 流或带主动方向的逐笔成交；本地只有分钟 bar（+ 至多一天"
+     ],
+     [
+      372,
+      "| **是否需要做 OFI 升级** | 不立项：本地无盘口/L2/逐笔数据，分钟成交量代理在 IS 即无效（净夏普 −"
+     ],
+     [
+      399,
+      "- 分钟成交量代理指标（如 `flow_imbalance = Σ((close−low)/(high−low)−0.5"
+     ],
+     [
+      400,
+      "- OFI 升阶版本需要真实盘口/L2 或逐笔数据：本地已核查**无期货与 A 股盘口数据**（仅分钟 bar；READ"
+     ],
+     [
+      418,
+      "python step8_regimes_proxy.py       # 步骤8 regime、代理信号、OFI 证据"
+     ]
+    ],
+    "data_files": [
+     "failure_regimes.json",
+     "key_numbers.json",
+     "ofi_evidence.json",
+     "proxy_signal_comparison.csv"
+    ]
+   },
+   "match": true,
+   "evidence": "报告 §10.3/§10.4/§12；ofi_evidence.json",
+   "severity_if_fail": "high",
+   "note": ""
+  },
+  {
+   "check_id": "H2",
+   "item": "ofi_evidence 支撑“无盘口数据、本期不立项”",
+   "expected": "本地仅分钟 bar；无 L2/逐笔",
+   "observed": {
+    "claim": "OFI upgrade is not立项 in this cycle: no order-book / L2 / tick-by-tick futures or A-share data locally",
+    "n_searched_patterns": 0
+   },
+   "match": true,
+   "evidence": "ofi_evidence.json",
+   "severity_if_fail": "medium",
+   "note": ""
+  },
+  {
+   "check_id": "H3",
+   "item": "报告 §12 与 README §8 四条边界一致",
+   "expected": "代理命名/OFI 不立项/不做执行调度/不称大单冲击",
+   "observed": {
+    "proxy_naming": true,
+    "ofi_not_launched": true,
+    "no_execution_algo": true,
+    "no_market_impact_claim": true
+   },
+   "match": true,
+   "evidence": "报告.md:397-405 vs README.md:65-70",
+   "severity_if_fail": "high",
+   "note": ""
+  },
+  {
+   "check_id": "I1",
+   "item": "IS 24 组网格的多重比较/选择偏误是否讨论",
+   "expected": "应有讨论",
+   "observed": {
+    "mentions": {
+     "多重比较": 0,
+     "选择偏误": 0,
+     "选择偏差": 0,
+     "多重检验": 0,
+     "data snooping": 0,
+     "snooping": 0,
+     "过拟合": 0,
+     "overfit": 0,
+     "p-hack": 0,
+     "selection bias": 0,
+     "多重": 0
+    },
+    "total": 0
+   },
+   "match": false,
+   "evidence": "报告.md 全文 grep",
+   "severity_if_fail": "medium",
+   "note": "缓解事实：24 组净夏普全负，选择无法制造正结果；§6.1 已称“在整体亏损曲面里挑亏损最小”"
+  },
+  {
+   "check_id": "I2",
+   "item": "夏普口径定义并与代码一致",
+   "expected": "日频净 PnL、含 0 日、mean/std(ddof=1)×√252",
+   "observed": {
+    "report_def": true,
+    "key_numbers_def": "mean/std of daily net PnL x sqrt(252), zero-PnL days included",
+    "code": "engine.py:310-311"
+   },
+   "match": true,
+   "evidence": "报告.md:210；engine.py:307-311",
+   "severity_if_fail": "high",
+   "note": ""
+  },
+  {
+   "check_id": "I3",
+   "item": "成本/毛收益比 1.49 复算",
+   "expected": "473.415 / 318.507 = 1.4864",
+   "observed": {
+    "actual_from_trades": 473.4152471641791,
+    "gross_per_trade": 318.5074626865761,
+    "ratio_actual": 1.4863552746016453,
+    "reported_cost": 473.4152471641791,
+    "reported_gross": 318.5074626865761,
+    "reported_ratio": 1.4863552746016453
+   },
+   "match": true,
+   "evidence": "oos_trades.csv 逐笔",
+   "severity_if_fail": "high",
+   "note": ""
+  },
+  {
+   "check_id": "I3b",
+   "item": "滑点单项保留率 63.6%（零费率、1 tick/边）",
+   "expected": "0.44869/0.70541=0.6361",
+   "observed": {
+    "slip1_zerofee_sharpe": 0.4486945681373521,
+    "retention_vs_B0": 0.6360778998008505,
+    "reported": 0.6360778998008505
+   },
+   "match": true,
+   "evidence": "oos_trades.csv；§8.3 表",
+   "severity_if_fail": "high",
+   "note": ""
+  },
+  {
+   "check_id": "I4",
+   "item": "价值保留率公式与 README §5 一致、负值截断",
+   "expected": "净夏普 ÷ B0 夏普；截断 0",
+   "observed": {
+    "readme": "价值保留率 = (k=1 开盘成交 + 公示成本) 的 OOS 净夏普 ÷ B0 夏普",
+    "report_sec8_3": "README §5 定义：净夏普 ÷ B0 夏普",
+    "key_numbers": -0.4156650233654771,
+    "compute_check": -0.4156650233654771,
+    "clipped": 0.0
+   },
+   "match": true,
+   "evidence": "README.md:51；报告.md:269-277",
+   "severity_if_fail": "high",
+   "note": ""
+  },
+  {
+   "check_id": "I5",
+   "item": "B1（1 tick/边 + 双边万0.5）四数复算 vs 硬编码",
+   "expected": "0.1566 / 11,125 / 0.222 / 235",
+   "observed": {
+    "recomputed": {
+     "sharpe": 0.1566343752,
+     "net_pnl": 11124.782,
+     "retention": 0.2220479,
+     "cost_per_trade": 235.487
+    },
+    "hardcoded_at": "scripts/step9_key_numbers.py:140-145"
+   },
+   "match": true,
+   "evidence": "oos_trades.csv 独立复算",
+   "severity_if_fail": "medium",
+   "note": "数值正确，但四个数字是字面常量而非公式产出，pipeline 变更时不会联动"
+  },
+  {
+   "check_id": "I5b",
+   "item": "夏普类比例的统计不确定性（净/毛）",
+   "expected": "应给出显著性/置信区间",
+   "observed": {
+    "net_sharpe": -0.293214,
+    "net_t_stat": -0.281,
+    "net_ci95": [
+     -2.309,
+     -0.275,
+     1.773
+    ],
+    "gross_sharpe": 0.598224,
+    "gross_t_stat": 0.573,
+    "gross_ci95": [
+     -1.441,
+     0.627,
+     2.694
+    ]
+   },
+   "match": false,
+   "evidence": "oos_daily_pnl.csv bootstrap 10,000 次",
+   "severity_if_fail": "high",
+   "note": "结论方向不受影响（成本/毛收益 1.49 是同一批交易的算术恒等式），但 84.8/63.6/22.3/−41.6 的精度被高估"
+  },
+  {
+   "check_id": "I6",
+   "item": "AG 迁移“B0 已为负”与 ag_robustness.json 一致且对数据问题稳健",
+   "expected": "B0=−1.818，k1=−2.315，526 笔；剔除跨 02:30→09:01 断档后仍深度为负",
+   "observed": {
+    "b0": -1.8180442412370073,
+    "k1": -2.314872371932776,
+    "n_trades": 526,
+    "status": "warning",
+    "findings": [
+     "AG-session-gaps",
+     "AG-nan-amount",
+     "AG-zero-volume",
+     "AG-short-days",
+     "AG-multi-symbol-days"
+    ],
+    "ex_pause_gross": {
+     "sum": -127050.0,
+     "size": 484
+    }
+   },
+   "match": true,
+   "evidence": "ag_robustness.json comparison/gross_edge_diagnostic",
+   "severity_if_fail": "high",
+   "note": ""
+  },
+  {
+   "check_id": "I7",
+   "item": "负结果表述是否被包装成正面",
+   "expected": "无“仍有效/可部署”类措辞",
+   "observed": {
+    "positive_phrases": {},
+    "has_negative_conclusion": true
+   },
+   "match": true,
+   "evidence": "报告 §11.4",
+   "severity_if_fail": "high",
+   "note": ""
+  },
+  {
+   "check_id": "I7b",
+   "item": "§11.1 “屏蔽下午腿”作为可执行纪律的证据强度",
+   "expected": "应标注为事后子集发现、需 OOS 外验证",
+   "observed": {
+    "n_trades_afternoon": 84,
+    "pnl": -91143.59,
+    "n_trades_morning": 50,
+    "sec10_2_caveat_present": true
+   },
+   "match": false,
+   "evidence": "报告.md:371 vs 报告.md:340",
+   "severity_if_fail": "medium",
+   "note": "§10.2 有总括 caveat、§11.3 也重申样本不足，但 §11.1 表格行未加限定"
+  },
+  {
+   "check_id": "J1",
+   "item": "关键 JSON 是否为严格合法 JSON",
+   "expected": "全部可被严格解析器读取",
+   "observed": {
+    "non_strict": [
+     "key_numbers.json",
+     "ag_robustness.json"
+    ],
+    "detail": {
+     "key_numbers.json": {
+      "strict": false,
+      "error": "bare NaN",
+      "has_NaN_token": true,
+      "has_Infinity": false
+     },
+     "ag_robustness.json": {
+      "strict": false,
+      "error": "bare NaN",
+      "has_NaN_token": true,
+      "has_Infinity": false
+     }
+    }
+   },
+   "match": false,
+   "evidence": "json.loads(parse_constant=raise)",
+   "severity_if_fail": "medium",
+   "note": "key_numbers.json / ag_robustness.json 含裸 NaN（jq、JS JSON.parse 会报错）"
+  },
+  {
+   "check_id": "Z1",
+   "item": "审核过程未改动原件",
+   "expected": "115 个文件 sha256 前后一致",
+   "observed": {
+    "files_before": 115,
+    "files_after": 115,
+    "changed": []
+   },
+   "match": true,
+   "evidence": "review/_snapshot_before.json vs _after.json",
+   "severity_if_fail": "critical",
+   "note": ""
+  }
+ ],
+ "findings": [
+  {
+   "id": "F-01",
+   "severity": "high",
+   "title": "延迟曲线非单调，但正文按“单调衰减”叙述；半衰期 1.51 根不是有效摘要",
+   "evidence": "latency_curve_im.csv:2-7（k=5 零成本毛夏普 0.1867 > k=3 的 −0.0903）；沙箱扩展 k=4/6/8 → 0.3457 / 0.3112 / 0.5383（k=8 保留 76%）；报告.md:246 只叙述 k≤3 并称“3 分钟毛价值转负”；全库 grep “单调/非单调” 0 命中",
+   "impact": "核心条件③的解读失真：读者会认为延迟 3 分钟即耗尽价值；实际上 k=8（约 8 分钟）零成本毛夏普仍为 0.538。净夏普在所有 k 仍为负（k=8 = −0.331），故“不部署”的结论不变，但“延迟拿走 15%、半衰期 1.51”的归因与精度不成立",
+   "fix": "把 k 扩展到 ≥8 并画出非单调曲线；删除或改述半衰期；明确“延迟-价值关系非单调，单点 k=1 的保留率不能外推到其他延迟”"
+  },
+  {
+   "id": "F-02",
+   "severity": "high",
+   "title": "全部夏普类比例（84.8% / 63.6% / 22.3% / −41.6%）没有不确定性量化，点估计被当作精确值",
+   "evidence": "净夏普 −0.293 → t=−0.281，bootstrap 95%CI [−2.309, +1.773]；零成本毛夏普 0.598 → t=0.573，CI [−1.441, +2.694]；报告全文无标准误/CI/p 值",
+   "impact": "毛夏普 0.60 与 B0 0.705 在统计上不可区分（t<0.7），“84.8% 保留”“22.3% 残留”是噪声比的比值；§11.4 “毛夏普为正说明仍有方向性价值”属过度解读",
+   "fix": "对净/毛夏普与保留率给 bootstrap CI；把“84.8%/63.6%/22.3%”标注为点估计且区间跨 0；把“有方向性价值”改为“点估计为正但不显著”"
+  },
+  {
+   "id": "F-03",
+   "severity": "medium",
+   "title": "IS 24 组网格的多重比较/选择偏误零讨论",
+   "evidence": "报告.md 全文 grep “多重比较|选择偏误|选择偏差|data snooping|过拟合” 共 0 命中；run_manifest.is_selection_rule 只写“max IS net Sharpe subject to n_trades>=200”",
+   "impact": "方法学审查项缺失（任务清单明确要求）。缓解：24 组净夏普全负，选择不可能制造正结果；§6.1 亦称“在整体亏损曲面里挑亏损最小”，故实质风险方向保守",
+   "fix": "补一段：24 组选择的最大统计量偏误方向、为何在“全负曲面”下不改变结论、以及不做二次择优的理由"
+  },
+  {
+   "id": "F-04",
+   "severity": "medium",
+   "title": "key_numbers.json 与 ag_robustness.json 含裸 NaN，不是严格合法 JSON",
+   "evidence": "json.loads(parse_constant=raise) → “bare NaN”；ag_robustness.json:132-136 的 zerocost_retention_by_k 全为 NaN",
+   "impact": "jq / JavaScript JSON.parse / 多数静态校验器会直接报错；两个文件是交付清单内的机器可读产物",
+   "fix": "用 null 替代 NaN（或写 \"n/a\"），并加一个 JSON 严格校验步骤"
+  },
+  {
+   "id": "F-05",
+   "severity": "medium",
+   "title": "B1/published 四个关键数字在 step9 中是硬编码字面量",
+   "evidence": "scripts/step9_key_numbers.py:140-145（sharpe 0.1566、net_pnl 11125.0、retention 0.2220、cost_per_trade_cny 235 均为常量；同文件 headline 段（:44-52）却是计算值）",
+   "impact": "我方独立复算为 0.156634 / 11,124.78 / 0.222048 / 235.487，数值正确；但改动 pipeline 后这些数字不会联动，也无法从产物追溯到计算过程",
+   "fix": "改为 run(1, 1.0, 0.00005, 0.00005) 一类的调用结果，并在 key_numbers 里保留公式字段"
+  },
+  {
+   "id": "F-06",
+   "severity": "medium",
+   "title": "§11.1 把“屏蔽下午腿”列为可执行纪律，但依据是 84 笔事后子集",
+   "evidence": "报告.md:371（下午 −91,144 元/手，“全部亏损来源”）vs 报告.md:340（“除下午 vs 上午外，多数分组样本量偏小，属假设生成”）",
+   "impact": "§10.2/§11.3 有限定，但 §11.1 表格行未标注“需 OOS 外验证”，读者可能直接照做",
+   "fix": "在 §11.1 该行加“事后子集、需前瞻验证”，或移入“待验证假设”"
+  },
+  {
+   "id": "F-07",
+   "severity": "low",
+   "title": "选参门槛 n_trades ≥ 200 非 README 契约预设",
+   "evidence": "README.md §3/§6 无该门槛；scripts/step4_is.py:85 与 run_manifest.is_selection_rule 才有",
+   "impact": "报告 §6.1 已披露，且该门槛把选择从 −0.473（158 笔）推到 −1.115（512 笔），方向保守，不构成择优偏误",
+   "fix": "在 README 或方法节注明该门槛的来源与事前/事后属性"
+  },
+  {
+   "id": "F-08",
+   "severity": "low",
+   "title": "§11.1 “任何不改变成本侧的调参都无法翻正”超出 24 组网格的证据",
+   "evidence": "报告.md:368；证据仅 is_grid.csv 的 24 组（θ_in×θ_out×guard）",
+   "impact": "结论方向合理（成本/毛收益 1.49 是算术），但“任何调参”是不可检验的全称命题",
+   "fix": "改为“在本网格覆盖的 24 组参数内”"
+  },
+  {
+   "id": "F-09",
+   "severity": "low",
+   "title": "名义额参照在冻结成本表与成本网格间不一致",
+   "evidence": "run_manifest.cost_table_im.notional_reference=1,294,333（全样本均价×200）；cost_curve 的 round_trip_cost_cny 用 OOS 窗口 close 均值 7,795.14（名义额 1,559,043）；§5.2 用 OOS 平均名义额 1,554,703",
+   "impact": "§8.2 表中 slip=0/万2.3 的 394 元与 §5.2 的 357 元平今成本看似矛盾（实际是两处名义额不同）；Sharpe 不受影响（费率按逐笔实际价格计）",
+   "fix": "统一用逐笔实际名义额，或在两处显式标注所用参照"
+  },
+  {
+   "id": "F-10",
+   "severity": "info",
+   "title": "oos_trades_ag.csv 在磁盘但未列入 §0 产物清单",
+   "evidence": "报告.md:20 清单 26 项；磁盘多出 oos_trades_ag.csv（97,400 B）",
+   "impact": "不影响结论，仅清单完整性",
+   "fix": "补入清单"
+  },
+  {
+   "id": "F-11",
+   "severity": "info",
+   "title": "流水线依赖未在附录 A 说明的中间件（_work/sig_*.parquet）",
+   "evidence": "scripts/step4_is.py:37-51 的 load_signal 优先读缓存；附录 A 未提",
+   "impact": "我已实测删除缓存后 step5 可自动重建且结果逐字节一致，故不构成阻断",
+   "fix": "在附录 A 注明缓存可重建"
+  },
+  {
+   "id": "F-12",
+   "severity": "info",
+   "title": "单测 T2 的 detail 字段把 58 标成 expected_index 29",
+   "evidence": "step3_tests.py T2 输出 {\"first_valid_z_index_in_day\": 58, \"expected_index\": 29}，断言通过",
+   "impact": "纯文案歧义（29=VWAP 首有效，58=z 首有效），不影响测试有效性",
+   "fix": "把标签改为 expected_z_index=58"
+  }
+ ],
+ "divergences": [
+  {
+   "id": "D-1",
+   "topic": "延迟曲线形状",
+   "report": "毛夏普 0.705→0.598→0.118，“半衰期 1.51 根”，3 分钟转负",
+   "mine": "零成本毛夏普按 k=0,1,2,3,4,5,6,8 = 0.705,0.598,0.118,−0.090,0.346,0.187,0.311,0.538；非单调，k=8 保留 76%",
+   "verdict": "数字一致但结论表述不同：应以“非单调”取代“衰减+半衰期”"
+  },
+  {
+   "id": "D-2",
+   "topic": "保留率的精度",
+   "report": "84.8% / 63.6% / 22.3% / −41.6% 作为分环节事实陈述",
+   "mine": "净夏普 t=−0.28、毛夏普 t=0.57，bootstrap CI 均跨 0；这些比例只在点估计意义上成立",
+   "verdict": "需降级为点估计并附不确定性"
+  },
+  {
+   "id": "D-3",
+   "topic": "结论的支柱",
+   "report": "以“净夏普 −0.29”与保留率作为不部署的主要依据",
+   "mine": "真正稳健的支柱是成本算术：同一批交易上 473 元成本 / 318 元毛收益 = 1.49，与显著性无关",
+   "verdict": "建议把结论锚定在成本/边际比，而非夏普"
+  },
+  {
+   "id": "D-4",
+   "topic": "“有方向性价值”",
+   "report": "§11.4 “OOS 毛夏普 0.60 是正的，说明信号本身…仍有一点点方向性价值”",
+   "mine": "t=0.57，95%CI [−1.44, 2.69]，与 0 不可区分",
+   "verdict": "应改为“点估计为正但不显著”"
+  }
+ ],
+ "value_acceptance": {
+  "b0_b1_relations_hold": true,
+  "b0_basis": "B0（k=0 零成本，不可实现）0.7054 / +50,080 元；k=1 零成本 0.5982 / +42,680；公示成本 −0.2932 / −20,758 —— 三者均由 oos_trades.csv 逐笔复算一致（差 <4e-12）",
+  "b1_basis": "B1 口径（1 tick/边 + 双边万0.5）独立复算为 0.156634 / +11,124.78 / 保留 22.20%，与 hardcoded 0.1566/11,125/0.222 一致",
+  "robust_core": "成本/毛收益 = 473.415/318.507 = 1.4864（同一批 134 笔的算术恒等式），不依赖 Sharpe 显著性；盈亏平衡：1 tick 时平今 ≤ 万1.30，公示万2.3 全域无解 —— 这两条是本报告最硬的结论",
+  "can_accept": true,
+  "accept_conditions": [
+   "补披露延迟曲线非单调（k≤8）并删除/改述半衰期",
+   "对夏普与保留率给 CI，把比例降级为点估计",
+   "key_numbers.json / ag_robustness.json 改用 null 替换 NaN",
+   "step9 的 B1 四数改为计算值",
+   "§11.1 下午腿建议标注需前瞻验证"
+  ],
+  "suggested_value_V": 0.8,
+  "V_reasoning": "相对冻结基线，结论改变了三项明确决策（不部署该信号、研究资源转向成本侧、AG 迁移否决、OFI 不立项），并给出可执行的成本边界（平今 ≤ 万1.30）；但延迟叙事失真与零不确定性量化，使其不足以给 1.00",
+  "supplementary_checks_if_needed": [
+   "延迟 k=6..12 的曲线与 bootstrap 带",
+   "下午腿/上午腿在 OOS 前后半段的稳定性（是否只是 2026-05 一类单月驱动）",
+   "对 cost_curve 的 20 个点全部复算（本次抽 6 点）",
+   "AG 用 AG 自身交易日历重跑（消除 02:30→09:01 断档口径争议）"
+  ]
+ },
+ "independent_reproduction": {
+  "rerun_step3": "10/10 PASS, exit 0",
+  "rerun_step4": "24 组全列 0 差异；选中参数一致",
+  "rerun_step5": "oos_summary/oos_trades/oos_daily_pnl 逐字节一致；删缓存后重建仍一致",
+  "independent_recompute_from_trades": "净收益/夏普/回撤/胜率/分月/成本网格 6 点/平衡点/B1/滑点保留率 全部一致",
+  "extended_grid": "k=4/6/8（用其 engine 在沙箱内扩展，k=0..5 已先与 CSV 对齐）"
+ }
+}

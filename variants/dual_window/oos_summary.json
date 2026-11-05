@@ -1,0 +1,105 @@
+{
+ "generated_by": "scripts/step14_dual_window.py",
+ "variant": "dual_window_60_30",
+ "contract_reference": "skill-microstructure-vwap-deviation / references/strategy_contract.md (optimized profile: 60-minute core + 30-minute local confirmation)",
+ "no_tuning": true,
+ "scope_warning": "Contract-fidelity probe only. NOT a candidate deployment configuration: it reuses the OOS window already consumed by the primary signal. Any positive result requires a fresh out-of-sample period before it can mean anything.",
+ "oos_window": [
+  "20251023",
+  "20260930"
+ ],
+ "n_oos_days": 231,
+ "frozen_params": {
+  "theta_in": 2.5,
+  "theta_out": 0.25,
+  "trend_tstat_thr": 3.0,
+  "trend_window": 30,
+  "core_window": 60,
+  "local_window": 30,
+  "entry_cutoff": "14:30:00",
+  "execution": "signal at bar t fills at open(t+1); k shifts both legs"
+ },
+ "dual_window": {
+  "frozen_initial": {
+   "fee_close_rate": 0.00023,
+   "n_trades": 71,
+   "net_pnl": -195646.13032000005,
+   "gross_pnl": -161960.00000000003,
+   "net_sharpe": -2.5997402345763105,
+   "max_drawdown": -230672.1581200002,
+   "win_rate": 0.5492957746478874,
+   "avg_hold_bars": 36.352112676056336,
+   "cost_per_trade_cny": 474.45253971830994,
+   "gross_sharpe": -2.169967068304227
+  },
+  "cffex_quoted": {
+   "fee_close_rate": 0.000345,
+   "n_trades": 71,
+   "net_pnl": -208375.88972000004,
+   "gross_pnl": -161960.00000000003,
+   "net_sharpe": -2.758780196137477,
+   "max_drawdown": -239843.92300000013,
+   "win_rate": 0.5352112676056338,
+   "avg_hold_bars": 36.352112676056336,
+   "cost_per_trade_cny": 653.7449256338028,
+   "gross_sharpe": -2.169967068304227
+  }
+ },
+ "single_window_control_same_days": {
+  "fee_close_rate": 0.00023,
+  "n_trades": 71,
+  "net_pnl": -195646.13032000005,
+  "net_sharpe": -2.5997402345763105,
+  "win_rate": 0.5492957746478874,
+  "note": "same engine, same days, gate removed (z_core only) -> isolates the effect of the local-confirmation filter"
+ },
+ "is_grid_used_for_selection": false,
+ "latency_curve": [
+  {
+   "k": 0,
+   "n_trades": 71,
+   "net_sharpe": -2.5877308990121226,
+   "net_pnl": -195446.45139999987,
+   "gross_sharpe": -2.191927747487969,
+   "gross_pnl": -164306.6197999998,
+   "avg_hold_bars": 36.521126760563384
+  },
+  {
+   "k": 1,
+   "n_trades": 71,
+   "net_sharpe": -2.5997402345763105,
+   "net_pnl": -195646.13032000005,
+   "gross_sharpe": -2.2028308587375034,
+   "gross_pnl": -164506.61152,
+   "avg_hold_bars": 36.352112676056336
+  },
+  {
+   "k": 2,
+   "n_trades": 70,
+   "net_sharpe": -2.3496471371640433,
+   "net_pnl": -170714.19547999935,
+   "gross_sharpe": -1.9393393427679542,
+   "gross_pnl": -139992.87787999935,
+   "avg_hold_bars": 36.65714285714286
+  },
+  {
+   "k": 3,
+   "n_trades": 69,
+   "net_sharpe": -2.0076789180446695,
+   "net_pnl": -148225.21960000048,
+   "gross_sharpe": -1.6056435081972398,
+   "gross_pnl": -117955.90400000049,
+   "avg_hold_bars": 36.56521739130435
+  },
+  {
+   "k": 5,
+   "n_trades": 67,
+   "net_sharpe": -1.8566451496536902,
+   "net_pnl": -136903.6235999999,
+   "gross_sharpe": -1.467395087869496,
+   "gross_pnl": -107522.79159999988,
+   "avg_hold_bars": 36.56716417910448
+  }
+ ],
+ "frozen_evidence_untouched": true
+}

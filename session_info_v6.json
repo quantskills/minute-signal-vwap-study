@@ -1,0 +1,20 @@
+{
+ "session_id": "session-8d1d6051-5d11-45dc-826d-e24e2a73b7a1",
+ "jsonl_path": "<PLATFORM_HOME>/sessions/<workspace-slug>/<session-id>/session.jsonl.zstd",
+ "jsonl_sha256": "bd23c1921a31409c8d3fe829d678c0facc30673694ca43e613c1c204477f08bf",
+ "jsonl_bytes": 235014,
+ "n_events": 746,
+ "tool_names": {
+  "pwsh": 16,
+  "grep": 2,
+  "read": 2,
+  "edit": 2,
+  "write": 1
+ },
+ "n_turns_end": 1,
+ "completed": true,
+ "full_permission": true,
+ "prompt_file": "session_prompt_v6.txt",
+ "final_text_tail": "",
+ "platform": "QuantStudio (local web host)"
+}

@@ -1,0 +1,265 @@
+{
+ "instrument": "AG",
+ "status": "warning",
+ "metrics": {
+  "n_rows": 671147,
+  "date_range": [
+   "20210901",
+   "20260930"
+  ],
+  "n_trading_dates": 1231,
+  "n_symbols": 24,
+  "n_groups_symbol_trading_date": 1231,
+  "dup_timestamp_rows": 0,
+  "out_of_order_rows": 0,
+  "groups_with_gaps": 2,
+  "bars_missing_day_total": 0,
+  "bars_missing_night_total": 179,
+  "ohlcv": {
+   "high_lt_max_oc": 0,
+   "low_gt_min_oc": 0,
+   "high_lt_low": 0,
+   "negative_volume": 0,
+   "nonpositive_price": 0,
+   "nan_price_or_volume": 0,
+   "nan_amount": 1,
+   "zero_volume_bars": 78
+  },
+  "bars_per_day": {
+   "expect_full_session": 555,
+   "min": 225,
+   "max": 556,
+   "mean": 545.205,
+   "n_days": 1231,
+   "n_short_days": 37,
+   "short_day_sample": [
+    {
+     "trading_date": "20210922",
+     "bars": 225
+    },
+    {
+     "trading_date": "20211008",
+     "bars": 225
+    },
+    {
+     "trading_date": "20220104",
+     "bars": 225
+    },
+    {
+     "trading_date": "20220207",
+     "bars": 225
+    },
+    {
+     "trading_date": "20220406",
+     "bars": 225
+    },
+    {
+     "trading_date": "20220505",
+     "bars": 225
+    },
+    {
+     "trading_date": "20220606",
+     "bars": 225
+    },
+    {
+     "trading_date": "20220913",
+     "bars": 225
+    },
+    {
+     "trading_date": "20221010",
+     "bars": 225
+    },
+    {
+     "trading_date": "20230103",
+     "bars": 225
+    }
+   ]
+  },
+  "night_session_bars": 394171,
+  "night_boundary_bars_exempt": 330,
+  "night_mapping_mismatch": 0,
+  "day_session_date_mismatch": 0,
+  "tick_grid": {
+   "tick": 1.0,
+   "max_residual": 0.0,
+   "bars_off_grid": 0
+  },
+  "amount_volume_avgpx_vs_typical": {
+   "multiplier": 15.0,
+   "n_bars": 671069,
+   "median_rel_err": 5.134184600243725e-05,
+   "p90_rel_err": 0.00017115224382056922,
+   "share_within_1pct": 0.9999970196805396
+  },
+  "input": {
+   "raw_rows": 920973,
+   "raw_trading_dates": 1231,
+   "dates_with_multiple_symbols": 436,
+   "selected_rows": 671147,
+   "contract_switches": 23
+  }
+ },
+ "findings": [
+  {
+   "id": "AG-session-gaps",
+   "severity": "warning",
+   "detail": "missing/unexpected bar stamps inside a trading_date group (lunch break and overnight excluded by construction)",
+   "evidence": [
+    {
+     "symbol": "AG2508.SHF",
+     "trading_date": "20250616",
+     "n_bars": 556,
+     "night_bars": 330,
+     "n_missing_day": 0,
+     "missing_day_sample": [],
+     "n_missing_night": 0,
+     "missing_night_sample": [],
+     "n_unexpected_stamps": 1,
+     "unexpected_sample": [
+      "10:30:00"
+     ]
+    },
+    {
+     "symbol": "AG2512.SHF",
+     "trading_date": "20251103",
+     "n_bars": 376,
+     "night_bars": 151,
+     "n_missing_day": 0,
+     "missing_day_sample": [],
+     "n_missing_night": 179,
+     "missing_night_sample": [
+      "21:01:00",
+      "21:02:00",
+      "21:03:00",
+      "21:04:00",
+      "21:05:00",
+      "21:06:00"
+     ],
+     "n_unexpected_stamps": 0,
+     "unexpected_sample": []
+    }
+   ]
+  },
+  {
+   "id": "AG-nan-amount",
+   "severity": "warning",
+   "detail": "bars with NaN amount; VWAP reconstruction fills amount with typical_price*volume*multiplier for these bars",
+   "evidence": [
+    {
+     "symbol": "AG2508.SHF",
+     "datetime": "2025-06-16 10:30:00",
+     "close": 8826.0,
+     "volume": 1849.0,
+     "amount": null
+    }
+   ]
+  },
+  {
+   "id": "AG-zero-volume",
+   "severity": "info",
+   "detail": "bars with zero volume (kept as delivered, no NaN produced)",
+   "evidence": [
+    {
+     "symbol": "AG2212.SHF",
+     "datetime": "2022-05-26 01:09:00",
+     "close": 4768.0,
+     "volume": 0.0
+    },
+    {
+     "symbol": "AG2302.SHF",
+     "datetime": "2022-12-06 10:01:00",
+     "close": 5134.0,
+     "volume": 0.0
+    },
+    {
+     "symbol": "AG2302.SHF",
+     "datetime": "2022-12-06 10:02:00",
+     "close": 5134.0,
+     "volume": 0.0
+    },
+    {
+     "symbol": "AG2308.SHF",
+     "datetime": "2023-07-04 01:38:00",
+     "close": 5512.0,
+     "volume": 0.0
+    },
+    {
+     "symbol": "AG2312.SHF",
+     "datetime": "2023-09-05 01:55:00",
+     "close": 5868.0,
+     "volume": 0.0
+    }
+   ]
+  },
+  {
+   "id": "AG-short-days",
+   "severity": "info",
+   "detail": "trading days with fewer than 555 bars (post-holiday days without a night session)",
+   "evidence": [
+    {
+     "trading_date": "20210922",
+     "bars": 225
+    },
+    {
+     "trading_date": "20211008",
+     "bars": 225
+    },
+    {
+     "trading_date": "20220104",
+     "bars": 225
+    },
+    {
+     "trading_date": "20220207",
+     "bars": 225
+    },
+    {
+     "trading_date": "20220406",
+     "bars": 225
+    },
+    {
+     "trading_date": "20220505",
+     "bars": 225
+    },
+    {
+     "trading_date": "20220606",
+     "bars": 225
+    },
+    {
+     "trading_date": "20220913",
+     "bars": 225
+    },
+    {
+     "trading_date": "20221010",
+     "bars": 225
+    },
+    {
+     "trading_date": "20230103",
+     "bars": 225
+    }
+   ]
+  },
+  {
+   "id": "AG-multi-symbol-days",
+   "severity": "warning",
+   "detail": "README §2 says AG monthly files contain only the dominant contract; the audit finds 436 trading dates carrying 2-3 symbols. Frozen AG keeps, per trading_date, the symbol with the largest day volume (documented deviation, keeps one continuous price series per day).",
+   "evidence": [
+    {
+     "trading_date": "20211101",
+     "symbol": "AG2112.SHF",
+     "volume": 471491.0,
+     "bars": 555,
+     "sym_min": "2021-10-29T21:01:00.000"
+    },
+    {
+     "trading_date": "20211101",
+     "symbol": "AG2206.SHF",
+     "volume": 26844.0,
+     "bars": 555,
+     "sym_min": "2021-10-29T21:01:00.000"
+    }
+   ]
+  }
+ ],
+ "universe": "AG 1-minute bars, one symbol per trading_date (largest day volume); night 21:01-02:30 already mapped into the next trading_date by the vendor",
+ "session_note": "day session stamps 09:01-10:15, 10:31-11:30, 13:31-15:00 (225 bars) + night 21:01-02:30 (330 bars) = 555 bars; post-holiday days have no night session"
+}

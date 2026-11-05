@@ -1,0 +1,27 @@
+{
+ "claim": "OFI upgrade is not立项 in this cycle: no order-book / L2 / tick-by-tick futures or A-share data locally",
+ "search": {
+  "roots": [
+   ".",
+   "..",
+   "..\\AG成本校准研究"
+  ],
+  "patterns": [
+   "*tick*",
+   "*orderbook*",
+   "*盘口*",
+   "*逐笔*",
+   "*level2*",
+   "*l2*",
+   "*snapshot*",
+   "*trade_detail*"
+  ]
+ },
+ "matches": [
+  "..\\AG成本校准研究\\tick_verification.csv"
+ ],
+ "n_matches": 1,
+ "convertible_bond_single_day": [],
+ "reasoning": "OFI needs quote-level add/cancel flow or trade-level aggressor flags. The local inventory contains only minute bars (IM, AG) plus a single-day convertible-bond tick sample used by an unrelated study; a one-day, single-instrument sample cannot support an OFI panel, so the upgrade stays out of scope for this cycle.",
+ "minute_volume_proxy_label": "分钟成交量代理 (minute-volume proxy) - not OFI, not order-flow imbalance"
+}

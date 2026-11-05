@@ -1,0 +1,21 @@
+[PASS] json_strict_parse: {"n_json": 16, "bad": []}
+[PASS] frozen_sha256: {"n_checked": 5, "bad": []}
+[PASS] oos_headline: {"headline": {"net_sharpe": -0.2932135170977776, "net_pnl": -20757.643119998793, "n_trades": 134, "n_oos_days": 231, "B0_sharpe": 0.7054082027969119, "k1_gross_sharpe": 0.5982242860505654, "B1_sharpe": 0.15663437520362508, "cost_to_edge": 1.4863552746016453}, "problems": []}
+[PASS] latency_curve: {"rows": 10, "k": [0, 1, 2, 3, 4, 5, 6, 8, 10, 12], "problems": []}
+[PASS] report_table_8_1: {"n_rows": 10, "k": [0, 1, 2, 3, 4, 5, 6, 8, 10, 12], "problems": []}
+[PASS] unit_tests_consistency: {"n_tests": 10, "n_pass": 10, "n_results": 10, "problems": []}
+[PASS] s3_4_threshold_provenance: {"is_selection_rule": "max IS net Sharpe subject to n_trades >= 200 (no other filters, no OOS peeking)", "frozen_at": "2026-10-25 05:49:05.365392+00:00", "oos_trades_mtime_utc": "2026-10-25 05:49:49.166885376+00:00", "problems": []}
+[PASS] v4_docs: {"problems": []}
+[PASS] review_evidence: {"problems": []}
+[SKIP] platform_sessions: {"skipped": "platform session logs are not bundled; see 平台留痕.json for the offline evidence record, or set QS_SESSION_DIR and QS_SESSION_IDS to re-enable this check"}
+[PASS] recast_consistency: {"frozen_rung": -0.2932135170977776, "cffex_rung": -0.6326778826921077, "cffex_net_pnl": -44720.666919998774, "k12": {"frozen_initial": {"fee_close_rate": 0.00023, "net_sharpe": 0.4106235554049324, "net_pnl": 30180.65711999978, "n_trades": 125, "n_positive_months": 5, "n_months": 12, "monthly_min": -27200.567200000038, "monthly_max": 31681.94123999989}, "cffex_quoted": {"fee_close_rate": 0.000345, "net_sharpe": 0.10617684407177795, "net_pnl": 7789.503919999787, "n_trades": 125, "n_positive_months": 5, "n_months": 12, "monthly_min": -28419.102600000035, "monthly_max": 29937.83743999989}}, "prob
+[PASS] regime_causality: {"r_t_range_ex_post": 3.673956863798259, "r_t_range_causal": -0.8238916720353077, "vol20_high_causal": -1.3158214111723414, "problems": []}
+[PASS] platform_evidence: {"n_sessions": 5, "total_events": 7976, "not_executed_in_platform": ["step10_uncertainty"], "problems": []}
+[PASS] dual_window: {"n_trades": 71, "gross_pnl": -161960.00000000003, "net_sharpe_frozen": -2.5997402345763105, "net_sharpe_cffex": -2.758780196137477, "problems": []}
+[PASS] morning_leg: {"n_pass": 2, "n_gates": 4, "verdict": "rejected", "failed": ["G2_confidence_bound", "G4_half_sample"], "problems": []}
+[PASS] skill_contract: {"problems": []}
+[PASS] report_version: {"problems": []}
+[PASS] report_structure: {"lines": 738, "missing": [], "problems": []}
+
+17/18 checks passed, 1 skipped, 0 failed
+ALL PASS (with skips)

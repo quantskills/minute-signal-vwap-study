@@ -1,0 +1,54 @@
+请在工作区「LSY04-Q3-分钟信号延迟成本/」内完成一次**只读复核 + 三个新增步骤的真实执行**，并把每一步的原始输出贴回来。
+
+这是 v6 收尾会话。研究主体（冻结链、OOS、延迟/成本曲线）已在既有会话中完成并通过自检，本轮**不得重跑**它们。
+
+## 绝对禁令（违反即作废本轮）
+
+- **不得执行** `step4_is.py`、`step5_oos.py`、`step01_audit_freeze.py`、`build_package.py`。前三个会重写冻结证据，最后一个会改交付包。
+- **不得修改** 以下 5 个文件及其任何字节：`run_manifest.json`、`frozen_bars_im.parquet`、`frozen_bars_ag.parquet`、`oos_summary.json`、`oos_trades.csv`。
+- 不得对任何参数做调优，不得改动 θ_in/θ_out。
+- 不得联网、不得安装包、不得调用 panda_data。
+
+## 步骤（严格按顺序，每步等结束再下一步）
+
+1. 先记录 5 个冻结文件的 SHA-256，命令：
+   `cd LSY04-Q3-分钟信号延迟成本; Get-FileHash run_manifest.json,frozen_bars_im.parquet,frozen_bars_ag.parquet,oos_summary.json,oos_trades.csv -Algorithm SHA256 | Format-Table Hash,Path -AutoSize`
+   把五个哈希**原文**贴回来。
+
+2. 执行费率复算：`cd scripts; python step11_fee_recast.py`
+   贴回完整 stdout。注意首行必须是 `anchor check OK`。
+
+3. 执行失效条件因果检验：`python step12_regime_causality.py`
+   贴回完整 stdout。注意首行必须是 `reproduction check: ex-post rows match failure_regimes.csv exactly`。
+
+4. 执行 60+30 双窗契约探针：`python step14_dual_window.py`
+   贴回完整 stdout（含 protocol frozen 时间、两档费率结果、单窗控制、延迟曲线）。
+
+5. 执行上午腿四门槛判决：`python step15_morning_leg.py`
+   贴回完整 stdout（含四条 gate 的 PASS/FAIL 与最终 verdict）。
+
+6. 执行平台留痕抽取：`python step13_platform_evidence.py`
+   贴回完整 stdout（含 3 条会话摘要与 coverage_gaps）。
+
+7. 记录冻结文件哈希**第二次**（同第 1 步命令），与第 1 步逐字比对，明确回答「是否有任何一个字节变化」。
+
+8. 跑交付自检：`python verify_delivery.py`
+   贴回全部输出行与最后的 `N/18 checks passed` 汇总行。
+
+## 回报（原样给出，不要润色）
+
+- 第 1 步与第 7 步的五个哈希，以及你的比对结论（变 / 未变）
+- 每一步的退出码（`$LASTEXITCODE`）
+- step12 的 `r_t survives` 与 `vol20 survives` 两个布尔值
+- step14 的双窗净夏普（万2.3 与 万分之3.45 各一个）
+- step15 的四条 gate 与最终 verdict
+- verify_delivery 的 PASS/FAIL 汇总
+- 如任一步失败，原样贴出报错，**不要**尝试修复后重跑别的东西
+
+## 最后必须输出交付块
+
+在回复末尾给出一个 ```quantskills-deliverables 代码块，列出本轮实际产生或更新的文件（相对工作区，路径以 `output/` 或 `LSY04-Q3-分钟信号延迟成本/` 开头），每个一行，格式：
+
+```quantskills-deliverables
+{"path":"LSY04-Q3-分钟信号延迟成本/variants/dual_window/oos_summary.json","title":"60+30 双窗探针结果","presentation":"card"}
+```
